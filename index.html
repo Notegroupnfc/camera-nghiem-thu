@@ -376,9 +376,29 @@ function mkFolder() {
   .catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
 }
 
+function isLandscape() {
+  if (window.screen && window.screen.orientation && window.screen.orientation.angle !== undefined) {
+    return Math.abs(window.screen.orientation.angle) === 90;
+  }
+  return window.innerWidth > window.innerHeight;
+}
+
+function updateBoxOrientation() {
+  var box = document.getElementById("box");
+  var land = isLandscape();
+  if (c.r) {
+    box.style.aspectRatio = land ? "16/9" : "9/16";
+  } else {
+    box.style.aspectRatio = land ? "4/3" : "3/4";
+  }
+}
+
+window.addEventListener("resize", updateBoxOrientation);
+window.addEventListener("orientationchange", updateBoxOrientation);
+
 function fRat() {
   c.r = !c.r;
-  document.getElementById("box").classList.toggle("r169", c.r);
+  updateBoxOrientation();
   document.getElementById("bRat").innerText = c.r ? "16:9" : "4:3";
   document.getElementById("info").innerText = c.r ? "Khung: 16:9" : "Khung: 4:3";
 }
@@ -392,7 +412,9 @@ function fStp() {
 
 function proc(el, wo, ho, fm) {
   var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
-  var pt = ho > wo, rt = c.r ? (pt ? 9/16 : 16/9) : (pt ? 3/4 : 4/3);
+  // Tự động nhận diện ảnh chụp ngang hay dọc để cắt đúng tỷ lệ
+  var isPhotoLand = wo > ho;
+  var rt = c.r ? (isPhotoLand ? 16/9 : 9/16) : (isPhotoLand ? 4/3 : 3/4);
   var sx = 0, sy = 0, sw = wo, sh = ho;
   if (wo / ho > rt) { sw = ho * rt; sx = (wo - sw) / 2; }
   else { sh = wo / rt; sy = (ho - sh) / 2; }
@@ -400,7 +422,10 @@ function proc(el, wo, ho, fm) {
   ctx.drawImage(el, sx, sy, sw, sh, 0, 0, sw, sh);
 
   if (c.s) {
-    var ln = drawWM().split("\n"), sc = sw / 380;
+    var ln = drawWM().split("\n");
+    // Tính tỷ lệ chữ theo cạnh ngắn nhất để chụp ngang hay dọc cỡ chữ đều chuẩn đẹp
+    var baseDim = Math.min(sw, sh);
+    var sc = baseDim / 380;
     var rS = document.getElementById("rS"), sC = document.getElementById("sC"), rO = document.getElementById("rO");
     var fz = (rS ? parseInt(rS.value) : 14) * sc;
     ctx.save();
@@ -443,6 +468,7 @@ function snap() {
   if (c.lc && v.videoWidth) proc(v, v.videoWidth, v.videoHeight, false);
   else document.getElementById("ncam").click();
 }
+
 
 function onFile(inp) {
   var f = inp.files[0];
