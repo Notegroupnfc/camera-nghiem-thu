@@ -462,3 +462,17 @@ if (pid) {
   fetch(API + "?action=getFolder&folderId=" + pid)
     .then(function(r) { return r.json(); })
     .then(function(f) {
+      m("");
+      if (f && f.id) {
+        setF(f.id, f.name, f.url);
+        document.getElementById("sbar").style.display = "none";
+        document.getElementById("tN").value = f.name;
+        drawWM();
+      } else loadLv1();
+    });
+} else {
+  loadLv1();
+}
+</script>
+</body>
+</html>
