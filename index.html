@@ -297,23 +297,38 @@ function renderLv3Options(list) {
 
 function filterLv3() {
   var q = document.getElementById("txtFilter").value.trim().toLowerCase();
+  var s3 = document.getElementById("selLv3");
   if (!q) {
     renderLv3Options(c.lv3List);
+    s3.size = 1;
     return;
   }
+  var isNum = /^\d+$/.test(q);
   var filtered = c.lv3List.filter(function(f) {
-    return f.name.toLowerCase().indexOf(q) > -1;
+    var name = f.name.trim().toLowerCase();
+    if (isNum) {
+      // Chỉ khớp chính xác số thứ tự ở đầu tên thư mục (VD: gõ "1" chỉ ra "1." hoặc "1 ")
+      var match = name.match(/^0*(\d+)[\.\s\-_]/);
+      return match && match[1] === String(parseInt(q, 10));
+    }
+    return name.indexOf(q) > -1;
   });
   renderLv3Options(filtered);
   if (filtered.length === 1) {
-    var s3 = document.getElementById("selLv3");
+    s3.size = 1;
     s3.selectedIndex = 1;
     pickLv3();
+  } else if (filtered.length > 1) {
+    // Tự động xổ danh sách bên phải ra đúng số dòng khớp để chọn ngay
+    s3.size = Math.min(filtered.length + 1, 6);
+  } else {
+    s3.size = 1;
   }
 }
 
 function pickLv3() {
   var s3 = document.getElementById("selLv3");
+  s3.size = 1; // Thu gọn lại sau khi chọn xong
   var o = s3.options[s3.selectedIndex];
   if (o && o.value) {
     c.curParent = o.value;
@@ -322,6 +337,7 @@ function pickLv3() {
     drawWM();
   }
 }
+
 
 function mkFolder() {
   var nm = document.getElementById("txt").value.trim();
