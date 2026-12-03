@@ -48,13 +48,11 @@ textarea,select{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;p
 <div id="msg"></div>
 <canvas id="cv" style="display:none"></canvas>
 <input type="file" id="ncam" accept="image/*" capture="environment" style="display:none" onchange="onFile(this)">
-
 <div class="top" id="sbar">
   <select id="sel" onchange="pick()"><option value="">-- Chọn Folder --</option></select>
   <input type="text" id="txt" placeholder="Tên Folder mới...">
   <button type="button" class="blue" onclick="mkFolder()">Tạo</button>
 </div>
-
 <div class="sub">
   <div id="lbl" style="font-size:12px;color:#fc0;font-weight:700;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">⚠️ Chưa chọn Folder</div>
   <div style="display:flex;gap:6px">
@@ -62,7 +60,6 @@ textarea,select{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;p
     <button type="button" onclick="fStp()">Stamp: <span id="lStp">BẬT</span><span id="dStp" class="dot"></span></button>
   </div>
 </div>
-
 <div class="area">
   <div id="box" class="box">
     <video id="vid" autoplay playsinline muted></video>
@@ -76,7 +73,6 @@ textarea,select{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;p
     <div id="wmBox" class="wm pos-br"></div>
   </div>
 </div>
-
 <div class="lbar">
   <span id="info" style="font-size:11px;color:#aaa">Khung: 4:3</span>
   <div style="display:flex;gap:6px">
@@ -84,13 +80,11 @@ textarea,select{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;p
     <button type="button" style="padding:5px 8px;font-size:11px;color:#34c759" onclick="lDrv()">📂 Link Drive</button>
   </div>
 </div>
-
 <div class="bbar">
   <div class="thumb" id="thb" onclick="oImg()">Ảnh<br>vừa chụp</div>
   <button type="button" class="shutter" onclick="snap()"><div class="shutter-in">📷</div></button>
   <button type="button" style="height:48px;font-size:11px" onclick="tPan()">⚙️<br>Cài đặt</button>
 </div>
-
 <div id="pan" class="panel">
   <div class="tabs">
     <button type="button" class="tab" onclick="tab(0,this)">Position</button>
@@ -140,7 +134,6 @@ Hồ Chí Minh</textarea>
     <button type="button" class="blue" onclick="tPan()">Xong ✓</button>
   </div>
 </div>
-
 <script>
 var API = "https://google.com";
 var c = { id: "", nm: "", url: "", img: "", r: false, s: true, p: "pos-br", g: "GPS: Đang định vị...", lc: false };
@@ -153,19 +146,13 @@ function m(t) {
 }
 
 function drawWM() {
-  var rS = document.getElementById("rS");
-  var sC = document.getElementById("sC");
-  var rO = document.getElementById("rO");
-  var sz = rS ? rS.value : 14;
-  var cl = sC ? sC.value : "#ffffff";
-  var op = rO ? rO.value : 100;
+  var rS = document.getElementById("rS"), sC = document.getElementById("sC"), rO = document.getElementById("rO");
+  var sz = rS ? rS.value : 14, cl = sC ? sC.value : "#ffffff", op = rO ? rO.value : 100;
   if (document.getElementById("vS")) document.getElementById("vS").innerText = sz;
   if (document.getElementById("vO")) document.getElementById("vO").innerText = op;
-
   var a = [];
   if (document.getElementById("cD").checked) {
-    var d = new Date();
-    var p = function(n) { return n < 10 ? "0" + n : n; };
+    var d = new Date(), p = function(n) { return n < 10 ? "0" + n : n; };
     a.push(p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()));
   }
   if (document.getElementById("cG").checked) a.push(c.g);
@@ -186,4 +173,194 @@ function gps() {
     navigator.geolocation.getCurrentPosition(function(p) {
       c.g = "GPS: " + p.coords.latitude.toFixed(5) + ", " + p.coords.longitude.toFixed(5);
       drawWM();
-    }, function() {
+    }, function() { c.g = "GPS: Chưa bật vị trí"; drawWM(); });
+  }
+}
+
+function cam() {
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 4032 }, height: { ideal: 3024 } } })
+      .then(function(s) {
+        var v = document.getElementById("vid");
+        v.srcObject = s; v.style.display = "block";
+        document.getElementById("guide").style.display = "none";
+        c.lc = true;
+      }).catch(function() { c.lc = false; });
+  }
+}
+
+function setF(id, nm, u) {
+  c.id = id; c.nm = nm; c.url = u;
+  var l = document.getElementById("lbl");
+  l.style.color = "#34c759";
+  l.innerText = "📁 " + nm;
+}
+
+function list() {
+  fetch(API + "?action=listFolders", { redirect: "follow" })
+    .then(function(r) { return r.json(); })
+    .then(function(ar) {
+      var s = document.getElementById("sel");
+      s.innerHTML = '<option value="">-- Chọn Folder --</option>';
+      (ar || []).forEach(function(f) {
+        var o = document.createElement("option");
+        o.value = f.id; o.text = f.name; o.setAttribute("data-u", f.url);
+        s.appendChild(o);
+      });
+    }).catch(function() {});
+}
+
+function pick() {
+  var s = document.getElementById("sel"), o = s.options[s.selectedIndex];
+  if (o && o.value) setF(o.value, o.text, o.getAttribute("data-u"));
+}
+
+function mkFolder() {
+  var nm = document.getElementById("txt").value.trim();
+  if (!nm) return alert("Nhập tên Folder mới!");
+  m("Đang tạo thư mục...");
+  fetch(API, {
+    method: "POST", redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "createFolder", folderName: nm })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(rs) {
+    m("");
+    if (rs.success) {
+      setF(rs.folder.id, rs.folder.name, rs.folder.url);
+      document.getElementById("txt").value = "";
+      list();
+      alert("✓ Đã tạo: " + rs.folder.name);
+    } else alert("Lỗi: " + rs.error);
+  })
+  .catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
+}
+
+function fRat() {
+  c.r = !c.r;
+  document.getElementById("box").classList.toggle("r169", c.r);
+  document.getElementById("bRat").innerText = c.r ? "16:9" : "4:3";
+  document.getElementById("info").innerText = c.r ? "Khung: 16:9" : "Khung: 4:3";
+}
+
+function fStp() {
+  c.s = !c.s;
+  document.getElementById("lStp").innerText = c.s ? "BẬT" : "TẮT";
+  document.getElementById("dStp").classList.toggle("off", !c.s);
+  document.getElementById("wmBox").style.display = c.s ? "block" : "none";
+}
+
+function proc(el, wo, ho, fm) {
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  var pt = ho > wo, rt = c.r ? (pt ? 9/16 : 16/9) : (pt ? 3/4 : 4/3);
+  var sx = 0, sy = 0, sw = wo, sh = ho;
+  if (wo / ho > rt) { sw = ho * rt; sx = (wo - sw) / 2; }
+  else { sh = wo / rt; sy = (ho - sh) / 2; }
+  cv.width = sw; cv.height = sh;
+  ctx.drawImage(el, sx, sy, sw, sh, 0, 0, sw, sh);
+
+  if (c.s) {
+    var ln = drawWM().split("\n"), sc = sw / 380;
+    var rS = document.getElementById("rS"), sC = document.getElementById("sC"), rO = document.getElementById("rO");
+    var fz = (rS ? parseInt(rS.value) : 14) * sc;
+    ctx.save();
+    ctx.globalAlpha = (rO ? parseInt(rO.value) : 100) / 100;
+    ctx.font = "bold " + fz + "px sans-serif";
+    ctx.fillStyle = sC ? sC.value : "#ffffff";
+    ctx.shadowColor = "#000"; ctx.shadowBlur = 4 * sc;
+    var pd = 16 * sc, lh = fz * 1.35, iR = c.p.indexOf("r") > -1, iB = c.p.indexOf("b") > -1;
+    ctx.textAlign = iR ? "right" : "left";
+    var x = iR ? (sw - pd) : pd, y = iB ? (sh - pd - (ln.length - 1) * lh) : (pd + fz);
+    ln.forEach(function(l) { ctx.fillText(l, x, y); y += lh; });
+    ctx.restore();
+  }
+
+  var du = cv.toDataURL("image/jpeg", 0.92);
+  document.getElementById("thb").innerHTML = '<img src="' + du + '">';
+  if (fm) {
+    var pi = document.getElementById("pImg");
+    pi.src = du; pi.style.display = "block";
+    document.getElementById("guide").style.display = "none";
+  }
+
+  m("Đang tải ảnh lên Drive...");
+  fetch(API, {
+    method: "POST", redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "uploadPhoto", base64Data: du, fileName: "NT_" + Date.now() + ".jpg", folderId: c.id })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(rs) {
+    if (rs.success) {
+      c.img = rs.fileUrl;
+      m("✓ Đã lưu ảnh!");
+      setTimeout(function() { m(""); }, 2500);
+    } else { m(""); alert("Lỗi: " + rs.error); }
+  })
+  .catch(function(e) { m(""); alert("Lỗi: " + e.message); });
+}
+
+function snap() {
+  if (!c.id) return alert("Chọn hoặc tạo Folder trước khi chụp!");
+  var v = document.getElementById("vid");
+  if (c.lc && v.videoWidth) proc(v, v.videoWidth, v.videoHeight, false);
+  else document.getElementById("ncam").click();
+}
+
+function onFile(inp) {
+  var f = inp.files[0];
+  if (!f) return;
+  m("Đang xử lý...");
+  var rd = new FileReader();
+  rd.onload = function(e) {
+    var im = new Image();
+    im.onload = function() { proc(im, im.width, im.height, true); };
+    im.src = e.target.result;
+  };
+  reader.readAsDataURL(f);
+  inp.value = "";
+}
+
+function lCam() {
+  if (!c.id) return alert("Chọn thư mục trước!");
+  prompt("Link mở thẳng Camera:", location.href.split("?")[0] + "?folderId=" + c.id);
+}
+function lDrv() {
+  if (!c.url) return alert("Chọn thư mục trước!");
+  prompt("Link Google Drive:", c.url);
+}
+function oImg() { if (c.img) window.open(c.img, "_blank"); }
+
+function tPan() { document.getElementById("pan").classList.toggle("open"); }
+function tab(i, el) {
+  document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove("active"); });
+  document.querySelectorAll(".pane").forEach(function(p) { p.classList.remove("active"); });
+  el.classList.add("active");
+  document.getElementById("p" + i).classList.add("active");
+}
+function sPos(p) { c.p = p; document.getElementById("wmBox").className = "wm " + p; }
+function svN() { try { localStorage.setItem("nt_n", document.getElementById("tN").value); alert("Đã lưu!"); } catch(e) {} }
+function ldN() { try { var s = localStorage.getItem("nt_n"); if (s) { document.getElementById("tN").value = s; drawWM(); } } catch(e) {} }
+
+drawWM();
+setInterval(drawWM, 1000);
+gps();
+cam();
+
+var pid = new URLSearchParams(location.search).get("folderId");
+if (pid) {
+  m("Đang mở thư mục...");
+  fetch(API + "?action=getFolder&folderId=" + pid, { redirect: "follow" })
+    .then(function(r) { return r.json(); })
+    .then(function(f) {
+      m("");
+      if (f && f.id) { setF(f.id, f.name, f.url); document.getElementById("sbar").style.display = "none"; }
+      else list();
+    });
+} else {
+  list();
+}
+</script>
+</body>
+</html>
