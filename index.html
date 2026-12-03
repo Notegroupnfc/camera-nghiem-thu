@@ -13,14 +13,13 @@ body{background:#000;color:#fff;height:100dvh;width:100vw;overflow:hidden;positi
 #msg{position:fixed;top:max(54px,calc(env(safe-area-inset-top) + 46px));left:50%;transform:translateX(-50%);background:rgba(0,122,255,.94);color:#fff;padding:6px 14px;border-radius:16px;font-size:12px;font-weight:700;z-index:100;display:none;box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap}
 .cam-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:1}
 .box{position:relative;width:100%;height:100%;background:#111;overflow:hidden;display:flex;align-items:center;justify-content:center}
-video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
-.flash-fx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20;transition:opacity .1s ease}
-.guide{position:absolute;text-align:center;padding:24px;cursor:pointer;z-index:15;background:rgba(28,28,30,.92);border-radius:20px;border:1.5px solid rgba(52,199,89,.6);max-width:85%}
+#pImg{width:100%;height:100%;object-fit:contain;display:none}
+.guide{position:absolute;text-align:center;padding:26px 22px;cursor:pointer;z-index:15;background:rgba(28,28,30,.92);border-radius:20px;border:1.5px solid rgba(52,199,89,.6);max-width:85%}
 .grid{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);z-index:5}
-.grid div{border:.5px solid rgba(255,255,255,.18)}
+.grid div{border:.5px solid rgba(255,255,255,.15)}
 .wm{position:absolute;padding:12px 16px;pointer-events:none;text-shadow:0 1px 4px #000,0 0 2px #000;line-height:1.35;max-width:88%;white-space:pre-wrap;font-weight:700;z-index:10;font-size:14px}
-.pos-br{bottom:155px;right:12px;text-align:right}
-.pos-bl{bottom:155px;left:12px;text-align:left}
+.pos-br{bottom:135px;right:12px;text-align:right}
+.pos-bl{bottom:135px;left:12px;text-align:left}
 .pos-tr{top:64px;right:12px;text-align:right}
 .pos-tl{top:64px;left:12px;text-align:left}
 .top-hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;z-index:30;display:flex;flex-direction:column;gap:8px}
@@ -38,9 +37,6 @@ button:active{opacity:.75}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34c759;margin-left:5px}
 .dot.off{background:#ff3b30}
 .bottom-hud{position:fixed;bottom:0;left:0;right:0;z-index:30;padding:10px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.92) 65%,rgba(0,0,0,0));display:flex;flex-direction:column;gap:10px}
-.zoom-bar{display:flex;justify-content:center;align-items:center;gap:8px}
-.z-btn{width:32px;height:32px;border-radius:50%;padding:0;font-size:11px;background:rgba(44,44,46,.85);border:1px solid rgba(255,255,255,.2)}
-.z-btn.active{color:#ffcc00;border:1.5px solid #ffcc00}
 .quick-links{display:flex;justify-content:center;gap:10px}
 .link-chip{background:rgba(44,44,46,.85);backdrop-filter:blur(8px);padding:6px 12px;border-radius:16px;font-size:11px;border:1px solid rgba(255,255,255,.15)}
 .controls-row{display:flex;justify-content:space-between;align-items:center;padding:0 14px}
@@ -48,25 +44,20 @@ button:active{opacity:.75}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .badge{position:absolute;top:2px;right:2px;background:#34c759;color:#000;font-size:10px;font-weight:800;padding:1px 5px;border-radius:8px;display:none}
 .shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:0 0;padding:0;display:flex;align-items:center;justify-content:center}
-.shutter-in{width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .08s}
+.shutter-in{width:62px;height:62px;border-radius:50%;background:#fff;color:#000;font-size:26px;display:flex;align-items:center;justify-content:center;transition:transform .08s}
 .shutter:active .shutter-in{transform:scale(.86);background:#ffcc00}
-.right-tools{display:flex;gap:8px;align-items:center}
-.icon-btn{width:44px;height:44px;border-radius:50%;background:rgba(44,44,46,.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:17px;border:1px solid rgba(255,255,255,.15);padding:0}
+.gear-btn{width:52px;height:52px;border-radius:50%;background:rgba(44,44,46,.85);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px;border:1px solid rgba(255,255,255,.15)}
 
 @media (orientation: landscape) {
   .top-hud{right:112px;left:max(14px,env(safe-area-inset-left));top:10px}
   .pill-bar{padding:6px 10px}
-  .bottom-hud{top:0;bottom:0;left:auto;right:0;width:102px;padding:10px max(10px,env(safe-area-inset-right)) 10px 6px;background:rgba(0,0,0,.88);border-left:1px solid rgba(255,255,255,.1);flex-direction:column;justify-content:space-between;align-items:center;gap:4px}
-  .zoom-bar{gap:4px}
-  .z-btn{width:26px;height:26px;font-size:10px}
-  .quick-links{flex-direction:row;gap:4px;width:100%}
-  .link-chip{padding:4px 3px;font-size:9px;border-radius:8px;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .controls-row{flex-direction:column-reverse;justify-content:space-between;align-items:center;padding:2px 0;flex:1;width:100%}
-  .shutter{width:64px;height:64px}
-  .shutter-in{width:52px;height:52px}
-  .thumb{width:44px;height:44px}
-  .right-tools{gap:6px}
-  .icon-btn{width:38px;height:38px;font-size:15px}
+  .bottom-hud{top:0;bottom:0;left:auto;right:0;width:102px;padding:12px max(12px,env(safe-area-inset-right)) 12px 8px;background:rgba(0,0,0,.88);border-left:1px solid rgba(255,255,255,.1);flex-direction:column;justify-content:space-between;align-items:center;gap:6px}
+  .quick-links{flex-direction:row;gap:4px;width:100%;justify-content:center}
+  .link-chip{padding:5px 4px;font-size:9px;border-radius:8px;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .controls-row{flex-direction:column-reverse;justify-content:space-between;align-items:center;padding:4px 0;flex:1;width:100%}
+  .shutter{width:68px;height:68px}
+  .shutter-in{width:56px;height:56px;font-size:22px}
+  .thumb,.gear-btn{width:46px;height:46px;font-size:9px}
   .pos-br{bottom:16px;right:116px;text-align:right}
   .pos-bl{bottom:16px;left:max(18px,env(safe-area-inset-left));text-align:left}
   .pos-tr{top:56px;right:116px;text-align:right}
@@ -87,15 +78,15 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 <body>
 <div id="msg"></div>
 <canvas id="cv" style="display:none"></canvas>
+<input type="file" id="ncam" accept="image/*" capture="environment" style="display:none" onchange="onFile(this)">
 
 <div class="cam-stage">
   <div id="box" class="box">
-    <video id="vid" autoplay playsinline webkit-playsinline muted></video>
-    <div id="flashFx" class="flash-fx"></div>
-    <div id="guide" class="guide" onclick="startLiveCam(0)">
-      <div style="font-size:44px;margin-bottom:8px">📷</div>
-      <div style="font-weight:700;font-size:15px;margin-bottom:4px;color:#34c759">CHẠM ĐỂ KẾT NỐI CAMERA 4K</div>
-      <div style="font-size:12px;color:#ccc">Chụp liên tục tốc độ cao không cần xác nhận</div>
+    <img id="pImg" alt="Ảnh đã chụp">
+    <div id="guide" class="guide" onclick="snap()">
+      <div style="font-size:48px;margin-bottom:8px">📸</div>
+      <div style="font-weight:700;font-size:15px;margin-bottom:4px;color:#34c759">CHẠM ĐỂ MỞ CAMERA CHỤP ẢNH</div>
+      <div style="font-size:12px;color:#ccc">Không chạy quay phim ngầm • Tự gắn ngày giờ & lưu Drive</div>
     </div>
     <div class="grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
     <div id="wmBox" class="wm pos-br"></div>
@@ -126,22 +117,15 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 </div>
 
 <div class="bottom-hud">
-  <div class="zoom-bar" id="zoomBar">
-    <button type="button" class="z-btn active" onclick="setZoom(1,this)">1x</button>
-    <button type="button" class="z-btn" onclick="setZoom(2,this)">2x</button>
-    <button type="button" class="z-btn" onclick="setZoom(3,this)">3x</button>
-  </div>
   <div class="quick-links">
     <button type="button" class="link-chip" style="color:#32ade6" onclick="lCam()">📷 Link Chụp</button>
     <button type="button" class="link-chip" style="color:#34c759" onclick="lDrv()">📂 Link Drive</button>
   </div>
   <div class="controls-row">
     <div class="thumb" id="thb" onclick="oImg()"><span>Ảnh<br>vừa chụp</span><span id="cntBadge" class="badge">0</span></div>
-    <button type="button" class="shutter" onclick="snap()"><div class="shutter-in"></div></button>
-    <div class="right-tools">
-      <button type="button" class="icon-btn" onclick="flipCam()" title="Đổi camera">🔄</button>
-      <button type="button" class="icon-btn" onclick="tPan()" title="Cài đặt">⚙️</button>
-    </div>
+    <button type="button" class="shutter" onclick="snap()"><div class="shutter-in">📷</div></button>
+    <button type="button" class="gear-btn" onclick="tPan()"><span style="font-size:16px">⚙️</span><span>Cài đặt</span></button>
+  </div>
   </div>
 </div>
 
@@ -198,21 +182,12 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbx4iIjeCWNeguaCPmdSli3a__9fKDf1iiGdvM3WiOdLktVZEtAlvjL34Q997x3raT8E/exec";
-var c = { id: "", nm: "", url: "", curParent: "", lv3List: [], img: "", r: false, s: true, p: "pos-br", g: "GPS: Đang định vị...", lc: false };
+var c = { id: "", nm: "", url: "", curParent: "", lv3List: [], img: "", r: false, s: true, p: "pos-br", g: "GPS: Đang định vị..." };
 var isManualMode = false;
 var lastLat = 0, lastLon = 0;
-var curStream = null;
-var useFrontCam = false;
-var curZoom = 1;
 var uploadQueue = [];
 var isUploading = false;
 var totalSaved = 0;
-
-var RES_PROFILES = [
-  { w: 3840, h: 2160 },
-  { w: 2560, h: 1440 },
-  { w: 1920, h: 1080 }
-];
 
 function m(t) {
   var b = document.getElementById("msg");
@@ -247,74 +222,6 @@ function drawWM() {
   e.innerText = a.join("\n");
   return a.join("\n");
 }
-
-function startLiveCam(profileIdx) {
-  var idx = typeof profileIdx === "number" ? profileIdx : 0;
-  var v = document.getElementById("vid");
-  var guide = document.getElementById("guide");
-
-  if (curStream) {
-    curStream.getTracks().forEach(function(t) { t.stop(); });
-    curStream = null;
-  }
-
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    guide.style.display = "block";
-    return;
-  }
-
-  var prof = RES_PROFILES[idx] || RES_PROFILES[RES_PROFILES.length - 1];
-  navigator.mediaDevices.getUserMedia({
-    audio: false,
-    video: {
-      facingMode: useFrontCam ? "user" : { ideal: "environment" },
-      width: { ideal: prof.w },
-      height: { ideal: prof.h }
-    }
-  }).then(function(s) {
-    curStream = s;
-    v.srcObject = s;
-    v.muted = true;
-    v.setAttribute("playsinline", "true");
-    v.setAttribute("webkit-playsinline", "true");
-    v.style.transform = useFrontCam ? "scaleX(-1) scale(" + curZoom + ")" : "scale(" + curZoom + ")";
-    v.play().then(function() {
-      c.lc = true;
-      guide.style.display = "none";
-    }).catch(function() {
-      c.lc = false;
-      guide.style.display = "block";
-    });
-  }).catch(function() {
-    if (idx + 1 < RES_PROFILES.length) {
-      startLiveCam(idx + 1);
-    } else {
-      c.lc = false;
-      guide.style.display = "block";
-    }
-  });
-}
-
-document.addEventListener("visibilitychange", function() {
-  if (!document.hidden && (!curStream || !curStream.active)) {
-    startLiveCam(0);
-  }
-});
-
-function flipCam() {
-  useFrontCam = !useFrontCam;
-  curZoom = 1;
-  startLiveCam(0);
-}
-
-function setZoom(z, btn) {
-  curZoom = z;
-  var v = document.getElementById("vid");
-  if (v) v.style.transform = useFrontCam ? "scaleX(-1) scale(" + z + ")" : "scale(" + z + ")";
-  document.querySelectorAll("#zoomBar .z-btn").forEach(function(b) { b.classList.remove("active"); });
-  if (btn) btn.classList.add("active");
-}
-
 function setF(id, nm, u) {
   c.id = id; c.nm = nm; c.url = u;
   var l = document.getElementById("lbl");
@@ -403,7 +310,6 @@ function pickLv3() {
     c.curParent = o.value;
     setF(o.value, o.text, o.getAttribute("data-u"));
     toggleDrawer(false);
-    if (!c.lc) startLiveCam(0);
   }
 }
 function mkFolder() {
@@ -436,7 +342,7 @@ function processUploadQueue() {
   if (isUploading || uploadQueue.length === 0) return;
   isUploading = true;
   var job = uploadQueue.shift();
-  m("⏳ Đang lưu ảnh 4K (" + (uploadQueue.length + 1) + " chờ)...");
+  m("⏳ Đang lưu ảnh (" + (uploadQueue.length + 1) + " chờ)...");
 
   fetch(API, {
     method: "POST",
@@ -449,7 +355,93 @@ function processUploadQueue() {
     if (uploadQueue.length > 0) {
       processUploadQueue();
     } else {
-      m("✓ Đã lưu xong toàn bộ ảnh!");
+      m("✓ Đã lưu toàn bộ ảnh vào Drive!");
+      setTimeout(function() { if (!isUploading && uploadQueue.length === 0) m(""); }, 2000);
+    }
+  })
+  .catch(function() {
+    isUploading = false;
+    m("⚠️ Lỗi mạng khi lưu 1 ảnh!");
+function renderLv3Options(list) {
+  var s3 = document.getElementById("selLv3");
+  s3.innerHTML = '<option value="">3. Chọn Điểm Chụp (' + list.length + ')...</option>';
+  list.forEach(function(f) {
+    var opt = document.createElement("option");
+    opt.value = f.id; opt.text = f.name; opt.setAttribute("data-u", f.url);
+    s3.appendChild(opt);
+  });
+}
+function filterLv3() {
+  var q = document.getElementById("txtFilter").value.trim().toLowerCase(), s3 = document.getElementById("selLv3");
+  if (!q) { renderLv3Options(c.lv3List); s3.size = 1; return; }
+  var isNum = /^\d+$/.test(q);
+  var filtered = c.lv3List.filter(function(f) {
+    var name = f.name.trim().toLowerCase();
+    if (isNum) {
+      var match = name.match(/^0*(\d+)[\.\s\-_]/);
+      return match && match[1] === String(parseInt(q, 10));
+    }
+    return name.indexOf(q) > -1;
+  });
+  renderLv3Options(filtered);
+  if (filtered.length === 1) { s3.size = 1; s3.selectedIndex = 1; pickLv3(); }
+  else if (filtered.length > 1) s3.size = Math.min(filtered.length + 1, 6);
+  else s3.size = 1;
+}
+function pickLv3() {
+  var s3 = document.getElementById("selLv3");
+  s3.size = 1;
+  var o = s3.options[s3.selectedIndex];
+  if (o && o.value) {
+    c.curParent = o.value;
+    setF(o.value, o.text, o.getAttribute("data-u"));
+    toggleDrawer(false);
+  }
+}
+function mkFolder() {
+  var nm = document.getElementById("txt").value.trim();
+  if (!nm) return alert("Nhập tên Folder mới cần tạo!");
+  m("Đang tạo thư mục...");
+  var url = API + "?action=createFolder&folderName=" + encodeURIComponent(nm);
+  if (c.curParent) url += "&parentId=" + c.curParent;
+  fetch(url)
+  .then(function(r) { return r.json(); })
+  .then(function(rs) {
+    m("");
+    if (rs.success) {
+      setF(rs.folder.id, rs.folder.name, rs.folder.url);
+      document.getElementById("txt").value = "";
+      toggleDrawer(false);
+      alert("✓ Đã tạo thư mục: " + rs.folder.name);
+    } else alert("Lỗi: " + rs.error);
+  })
+  .catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
+}
+function fRat() { c.r = !c.r; document.getElementById("bRat").innerText = c.r ? "16:9" : "4:3"; }
+function fStp() {
+  c.s = !c.s;
+  document.getElementById("dStp").classList.toggle("off", !c.s);
+  document.getElementById("wmBox").style.display = c.s ? "block" : "none";
+}
+
+function processUploadQueue() {
+  if (isUploading || uploadQueue.length === 0) return;
+  isUploading = true;
+  var job = uploadQueue.shift();
+  m("⏳ Đang lưu ảnh (" + (uploadQueue.length + 1) + " chờ)...");
+
+  fetch(API, {
+    method: "POST",
+    mode: "no-cors",
+    body: JSON.stringify(job.payload)
+  })
+  .then(function() {
+    c.img = job.folderUrl;
+    isUploading = false;
+    if (uploadQueue.length > 0) {
+      processUploadQueue();
+    } else {
+      m("✓ Đã lưu toàn bộ ảnh vào Drive!");
       setTimeout(function() { if (!isUploading && uploadQueue.length === 0) m(""); }, 2000);
     }
   })
@@ -460,32 +452,15 @@ function processUploadQueue() {
   });
 }
 
-function snap() {
-  if (!c.id) { toggleDrawer(true); return alert("Vui lòng chọn Folder chụp trước!"); }
-  var v = document.getElementById("vid");
-  if (!c.lc || !v.videoWidth) {
-    startLiveCam(0);
-    return;
-  }
-
-  var fx = document.getElementById("flashFx");
-  fx.style.opacity = "0.85";
-  setTimeout(function() { fx.style.opacity = "0"; }, 100);
-
-  var wo = v.videoWidth, ho = v.videoHeight;
+function proc(im, wo, ho) {
   var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
   var isPhotoLand = wo > ho;
   var rt = c.r ? (isPhotoLand ? 16/9 : 9/16) : (isPhotoLand ? 4/3 : 3/4);
   var sx = 0, sy = 0, sw = wo, sh = ho;
   if (wo / ho > rt) { sw = ho * rt; sx = (wo - sw) / 2; }
   else { sh = wo / rt; sy = (ho - sh) / 2; }
-  if (curZoom > 1) {
-    var zw = sw / curZoom, zh = sh / curZoom;
-    sx += (sw - zw) / 2; sy += (sh - zh) / 2;
-    sw = zw; sh = zh;
-  }
   cv.width = sw; cv.height = sh;
-  ctx.drawImage(v, sx, sy, sw, sh, 0, 0, sw, sh);
+  ctx.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
 
   if (c.s) {
     var ln = drawWM().split("\n"), baseDim = Math.min(sw, sh), sc = baseDim / 380;
@@ -506,6 +481,9 @@ function snap() {
   var du = cv.toDataURL("image/jpeg", 0.90);
   totalSaved++;
   document.getElementById("thb").innerHTML = '<img src="' + du + '"><span id="cntBadge" class="badge" style="display:block">' + totalSaved + '</span>';
+  var pi = document.getElementById("pImg");
+  pi.src = du; pi.style.display = "block";
+  document.getElementById("guide").style.display = "none";
 
   uploadQueue.push({
     folderUrl: c.url,
@@ -519,6 +497,119 @@ function snap() {
   processUploadQueue();
 }
 
+function snap() {
+  if (!c.id) { toggleDrawer(true); return alert("Vui lòng chọn Folder chụp trước!"); }
+  document.getElementById("ncam").click();
+}
+
+function onFile(inp) {
+  var f = inp.files[0];
+  if (!f) return;
+  m("Đang xử lý ảnh...");
+  var rd = new FileReader();
+  rd.onload = function(e) {
+    var im = new Image();
+    im.onload = function() { proc(im, im.width, im.height); };
+    im.src = e.target.result;
+  };
+  reader.readAsDataURL(f);
+  inp.value = "";
+}
+
+function lCam() { if (!c.id) return alert("Chọn thư mục trước!"); prompt("Gửi LINK MỞ THẲNG CAMERA này cho thợ đi chụp:", location.href.split("?")[0] + "?folderId=" + c.id); }
+function lDrv() { if (!c.url) return alert("Chọn thư mục trước!"); prompt("Gửi LINK GOOGLE DRIVE này cho khách hàng nghiệm thu:", c.url); }
+function oImg() { if (c.img) window.open(c.img, "_blank"); }
+function tPan() {
+  var pan = document.getElementById("pan"), isOpen = pan.classList.toggle("open");
+  if (!isOpen && c.id) toggleDrawer(false);
+}
+function tab(i, el) {
+  document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove("active"); });
+  document.querySelectorAll(".pane").forEach(function(p) { p.classList.remove("active"); });
+  el.classList.add("active");
+  document.getElementById("p" + i).classList.add("active");
+}
+function sPos(p) { c.p = p; document.getElementById("wmBox").className = "wm " + p; }
+function formatVNAddress(raw) {
+  var clean = raw.replace(/, Việt Nam$/i, "").replace(/, Vietnam$/i, "");
+  var parts = clean.split(", ");
+  if (parts.length >= 3) {
+    var city = parts.pop(), district = parts.pop();
+    return parts.join(", ") + "\n" + district + "\n" + city;
+  }
+  return clean;
+}
+function pickNearbyAddr() {
+  var sel = document.getElementById("nearbyList");
+  if (sel && sel.value) { document.getElementById("tN").value = formatVNAddress(sel.value); drawWM(); }
+}
+function reverseGeocodeVN(lat, lon, silent) {
+  fetch(API + "?action=getAddress&lat=" + lat + "&lon=" + lon)
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (!silent) m("");
+      if (isManualMode) return;
+      var sel = document.getElementById("nearbyList");
+      if (res && res.success && res.addresses && res.addresses.length > 0) {
+        document.getElementById("tN").value = formatVNAddress(res.addresses[0]);
+        drawWM();
+        sel.style.display = "block";
+        sel.innerHTML = '<option value="">📍 Vị trí hiện tại & ' + (res.addresses.length - 1) + ' điểm lân cận (Chạm đổi)...</option>';
+        res.addresses.forEach(function(addr, idx) {
+          var opt = document.createElement("option");
+          opt.value = addr;
+          opt.text = (idx === 0 ? "★ Hiện tại: " : "• Lân cận: ") + addr.replace(/, Việt Nam$/i, "");
+          sel.appendChild(opt);
+        });
+      }
+    })
+    .catch(function() { if (!silent) m(""); });
+}
+function initAddress() {
+  try {
+    var savedMode = localStorage.getItem("nt_manual_mode"), savedAddr = localStorage.getItem("nt_manual_addr");
+    if (savedMode === "1") {
+      isManualMode = true;
+      document.getElementById("tN").value = savedAddr || "";
+      updateAddrModeUI(); drawWM(); return;
+    }
+  } catch (e) {}
+  isManualMode = false; updateAddrModeUI(); autoAddressGPS(true);
+}
+function updateAddrModeUI() {
+  var bAuto = document.getElementById("btnAutoGPS"), bMan = document.getElementById("btnManualAdd"), txt = document.getElementById("tN"), hint = document.getElementById("addrModeHint"), sel = document.getElementById("nearbyList");
+  if (!bAuto || !bMan || !txt || !hint) return;
+  if (isManualMode) {
+    bAuto.style.background = "#3a3a3c"; bMan.style.background = "#34c759"; bMan.style.color = "#000";
+    txt.style.border = "2px solid #34c759";
+    if (sel) sel.style.display = "none";
+    hint.style.color = "#34c759"; hint.innerText = "✍️ Chế độ Add thủ công: Giữ nguyên nội dung bạn nhập cho đến khi thay đổi";
+  } else {
+    bAuto.style.background = "#007aff"; bMan.style.background = "#3a3a3c"; bMan.style.color = "#fff";
+    txt.style.border = "1px solid #555";
+    hint.style.color = "#32ade6"; hint.innerText = "📍 Chế độ tự động: Đang dùng GPS hiện tại & gợi ý điểm lân cận";
+  }
+}
+function switchAutoGPS() { isManualMode = false; try { localStorage.setItem("nt_manual_mode", "0"); } catch (e) {} updateAddrModeUI(); autoAddressGPS(false); }
+function switchManualAdd() {
+  isManualMode = true;
+  var txt = document.getElementById("tN");
+  try { localStorage.setItem("nt_manual_mode", "1"); localStorage.setItem("nt_manual_addr", txt.value); } catch (e) {}
+  updateAddrModeUI(); txt.focus(); drawWM();
+}
+function onAddrTyping() {
+  if (!isManualMode) {
+    isManualMode = true;
+    try { localStorage.setItem("nt_manual_mode", "1"); } catch (e) {}
+    updateAddrModeUI();
+  }
+  try { localStorage.setItem("nt_manual_addr", document.getElementById("tN").value); } catch (e) {}
+  drawWM();
+}
+function autoAddressGPS(silent) {
+  if (isManualMode) return;
+  if (!navigator.geolocation) { if (!silent) alert("Trình duyệt không hỗ trợ định vị GPS!"); return; }
+  if (!silent) { m("Đang lấy tọa độ GPS..."); lastLat = 0; lastLon = 0; }
 function lCam() { if (!c.id) return alert("Chọn thư mục trước!"); prompt("Gửi LINK MỞ THẲNG CAMERA này cho thợ đi chụp:", location.href.split("?")[0] + "?folderId=" + c.id); }
 function lDrv() { if (!c.url) return alert("Chọn thư mục trước!"); prompt("Gửi LINK GOOGLE DRIVE này cho khách hàng nghiệm thu:", c.url); }
 function oImg() { if (c.img) window.open(c.img, "_blank"); }
@@ -630,7 +721,6 @@ function autoAddressGPS(silent) {
 document.getElementById("cG").checked = false;
 initAddress();
 setInterval(drawWM, 1000);
-startLiveCam(0);
 
 var pid = new URLSearchParams(location.search).get("folderId");
 if (pid) {
