@@ -39,19 +39,21 @@ button:active{opacity:.75}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34c759;margin-left:5px}
 .dot.off{background:#ff3b30}
 
-/* KHAY KIỂM TRA NHIỀU ẢNH TRƯỚC KHI UP */
 .review-bar{position:fixed;bottom:135px;left:10px;right:10px;z-index:35;background:rgba(28,28,30,.96);backdrop-filter:blur(12px);padding:8px;border-radius:14px;border:1.5px solid #34c759;display:none;flex-direction:column;gap:8px}
 .review-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
 .rev-item{position:relative;width:58px;height:58px;flex-shrink:0;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,.35)}
 .rev-item img{width:100%;height:100%;object-fit:cover}
 .rev-del{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(255,59,48,.95);color:#fff;font-size:11px;padding:0;display:flex;align-items:center;justify-content:center}
 
-/* MÀN HÌNH CHỤP LIÊN TỤC TỐC ĐỘ CAO */
 .burst-overlay{position:fixed;inset:0;background:#000;z-index:80;display:none;flex-direction:column;justify-content:space-between}
-.burst-overlay video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.burst-overlay video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .2s ease}
 .burst-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .08s}
 .burst-top{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) 14px 10px;background:linear-gradient(to bottom,rgba(0,0,0,.75),transparent)}
-.burst-bot{position:relative;z-index:5;display:flex;justify-content:space-around;align-items:center;padding:16px 20px max(24px,env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.85),transparent)}
+.burst-zoom{position:relative;z-index:6;display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.bz-btn{width:38px;height:38px;border-radius:50%;padding:0;font-size:11px;font-weight:800;background:rgba(28,28,30,.85);border:1.5px solid rgba(255,255,255,.25);color:#fff}
+.bz-btn.active{color:#ffcc00;border-color:#ffcc00;transform:scale(1.08)}
+.burst-bot{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;padding:8px 20px max(24px,env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.88),transparent)}
+.burst-controls{width:100%;display:flex;justify-content:space-around;align-items:center}
 
 .bottom-hud{position:fixed;bottom:0;left:0;right:0;z-index:30;padding:10px 12px max(18px,env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.92) 65%,rgba(0,0,0,0));display:flex;flex-direction:column;gap:10px}
 .quick-links{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
@@ -100,7 +102,7 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
     <img id="pImg" alt="Ảnh xem trước">
     <div id="guide" class="guide" onclick="openBurstCam()">
       <div style="font-size:42px;margin-bottom:8px">⚡📸</div>
-      <div style="font-weight:700;font-size:15px;margin-bottom:4px;color:#34c759">CHẠM ĐỂ CHỤP LIÊN TỤC</div>
+      <div style="font-weight:700;font-size:15px;margin-bottom:4px;color:#34c759">CHẠM ĐỂ CHỤP LIÊN TỤC (0.5x – 5x)</div>
       <div style="font-size:12px;color:#ccc">Chụp nhiều tấm liên tiếp • Kiểm tra lại rồi mới đẩy Drive</div>
     </div>
     <div class="grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
@@ -116,9 +118,18 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
     <button type="button" class="green" onclick="closeBurstCam()">✓ Xong & Kiểm tra ảnh</button>
   </div>
   <div class="burst-bot">
-    <button type="button" style="background:rgba(44,44,46,.85)" onclick="flipBurstCam()">🔄 Đổi Cam</button>
-    <button type="button" class="shutter" onclick="burstSnap()"><div class="shutter-in"></div></button>
-    <button type="button" class="blue" onclick="closeBurstCam()">Xem lại ➔</button>
+    <div class="burst-zoom" id="bZoomBar">
+      <button type="button" class="bz-btn" onclick="setBurstZoom(0.5,this)">0.5x</button>
+      <button type="button" class="bz-btn active" onclick="setBurstZoom(1,this)">1x</button>
+      <button type="button" class="bz-btn" onclick="setBurstZoom(2,this)">2x</button>
+      <button type="button" class="bz-btn" onclick="setBurstZoom(3,this)">3x</button>
+      <button type="button" class="bz-btn" onclick="setBurstZoom(5,this)">5x</button>
+    </div>
+    <div class="burst-controls">
+      <button type="button" style="background:rgba(44,44,46,.85)" onclick="flipBurstCam()">🔄 Đổi Cam</button>
+      <button type="button" class="shutter" onclick="burstSnap()"><div class="shutter-in"></div></button>
+      <button type="button" class="blue" onclick="closeBurstCam()">Xem lại ➔</button>
+    </div>
   </div>
 </div>
 
@@ -223,7 +234,7 @@ var API = "https://script.google.com/macros/s/AKfycbx4iIjeCWNeguaCPmdSli3a__9fKD
 var c = { id: "", nm: "", url: "", curParent: "", lv3List: [], img: "", r: false, s: true, p: "pos-br", g: "GPS: Đang định vị..." };
 var isManualMode = false, lastLat = 0, lastLon = 0;
 var stagedPhotos = [], uploadQueue = [], isUploading = false, totalSaved = 0;
-var burstStream = null, burstFront = false;
+var burstStream = null, burstFront = false, burstZoom = 1, ultraWideId = null;
 
 function m(t) { var b = document.getElementById("msg"); if (!t) { b.style.display = "none"; return; } b.innerText = t; b.style.display = "block"; }
 function toggleDrawer(forceState) { var d = document.getElementById("folderDrawer"); if (typeof forceState === "boolean") d.classList.toggle("collapsed", !forceState); else d.classList.toggle("collapsed"); }
@@ -298,25 +309,62 @@ function mkFolder() {
 function fRat() { c.r = !c.r; document.getElementById("bRat").innerText = c.r ? "16:9" : "4:3"; }
 function fStp() { c.s = !c.s; document.getElementById("dStp").classList.toggle("off", !c.s); document.getElementById("wmBox").style.display = c.s ? "block" : "none"; }
 
-function openBurstCam() {
+function detectUltraWideLens() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  navigator.mediaDevices.enumerateDevices().then(function(devs) {
+    devs.forEach(function(d) {
+      if (d.kind === "videoinput" && /ultra\s*wide|0\.5/i.test(d.label)) ultraWideId = d.deviceId;
+    });
+  }).catch(function() {});
+}
+function openBurstCam(targetDeviceId) {
   if (!c.id) { toggleDrawer(true); return alert("Vui lòng chọn Folder chụp trước!"); }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return snap();
   var ov = document.getElementById("burstOverlay"), v = document.getElementById("bVid");
   document.getElementById("bCounter").innerText = "Đã chụp: " + stagedPhotos.length + " ảnh";
   ov.style.display = "flex";
   if (burstStream) { burstStream.getTracks().forEach(function(t) { t.stop(); }); }
-  navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: burstFront ? "user" : { ideal: "environment" }, width: { ideal: 3840 }, height: { ideal: 2160 } } })
-    .then(function(s) { burstStream = s; v.srcObject = s; v.play(); })
-    .catch(function() { closeBurstCam(); snap(); });
+  var videoConstraints = { width: { ideal: 3840 }, height: { ideal: 2160 } };
+  if (targetDeviceId) videoConstraints.deviceId = { exact: targetDeviceId };
+  else videoConstraints.facingMode = burstFront ? "user" : { ideal: "environment" };
+
+  navigator.mediaDevices.getUserMedia({ audio: false, video: videoConstraints })
+    .then(function(s) {
+      burstStream = s; v.srcObject = s;
+      var visScale = burstZoom < 1 ? 1 : burstZoom;
+      v.style.transform = burstFront ? "scaleX(-1) scale(" + visScale + ")" : "scale(" + visScale + ")";
+      v.play(); detectUltraWideLens();
+    })
+    .catch(function() {
+      if (targetDeviceId) openBurstCam(null);
+      else { closeBurstCam(); snap(); }
+    });
 }
-function flipBurstCam() { burstFront = !burstFront; openBurstCam(); }
-function burstSnap() {
+function setBurstZoom(z, btn) {
+  var prevZoom = burstZoom; burstZoom = z;
+  document.querySelectorAll("#bZoomBar .bz-btn").forEach(function(b) { b.classList.remove("active"); });
+  if (btn) btn.classList.add("active");
   var v = document.getElementById("bVid");
-  if (!v || !v.videoWidth) return;
+  if (z === 0.5) {
+    if (ultraWideId) { openBurstCam(ultraWideId); }
+    else {
+      alert("iOS khóa ống kính góc rộng 0.5x trên chế độ web này. Để chụp 0.5x, hãy chụp bằng app Camera gốc iPhone rồi bấm '🖼️ Chọn nhiều ảnh' nhé!");
+      burstZoom = 1;
+      document.querySelectorAll("#bZoomBar .bz-btn")[1].classList.add("active");
+      if (btn) btn.classList.remove("active");
+    }
+    return;
+  }
+  if (prevZoom === 0.5 && ultraWideId) { openBurstCam(null); return; }
+  if (v) v.style.transform = burstFront ? "scaleX(-1) scale(" + z + ")" : "scale(" + z + ")";
+}
+function flipBurstCam() { burstFront = !burstFront; burstZoom = 1; openBurstCam(null); }
+function burstSnap() {
+  var v = document.getElementById("bVid"); if (!v || !v.videoWidth) return;
   var fl = document.getElementById("bFlash"); fl.style.opacity = "0.85"; setTimeout(function() { fl.style.opacity = "0"; }, 90);
   stageImage(v, v.videoWidth, v.videoHeight, function() {
     document.getElementById("bCounter").innerText = "Đã chụp: " + stagedPhotos.length + " ảnh";
-  });
+  }, burstZoom > 1 ? burstZoom : 1);
 }
 function closeBurstCam() {
   if (burstStream) { burstStream.getTracks().forEach(function(t) { t.stop(); }); burstStream = null; }
@@ -353,8 +401,7 @@ function confirmUploadAll() {
     document.getElementById("thb").innerHTML = '<img src="' + du + '"><span id="cntBadge" class="badge" style="display:block">' + totalSaved + '</span>';
     uploadQueue.push({ folderUrl: c.url, payload: { action: "uploadPhoto", base64Data: du, fileName: "NT_" + Date.now() + "_" + totalSaved + ".jpg", folderId: c.id } });
   });
-  stagedPhotos = [];
-  renderReviewTray();
+  stagedPhotos = []; renderReviewTray();
   m("⏳ Đang chạy ngầm lưu " + count + " ảnh lên Drive...");
   processUploadQueue();
 }
@@ -370,10 +417,16 @@ function processUploadQueue() {
   }).catch(function() { isUploading = false; m("⚠️ Lỗi mạng khi lưu 1 ảnh!"); if (uploadQueue.length > 0) processUploadQueue(); });
 }
 
-function stageImage(el, wo, ho, doneCb) {
+function stageImage(el, wo, ho, doneCb, zoomFactor) {
+  var z = zoomFactor || 1;
   var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), isPhotoLand = wo > ho;
   var rt = c.r ? (isPhotoLand ? 16/9 : 9/16) : (isPhotoLand ? 4/3 : 3/4), sx = 0, sy = 0, sw = wo, sh = ho;
   if (wo / ho > rt) { sw = ho * rt; sx = (wo - sw) / 2; } else { sh = wo / rt; sy = (ho - sh) / 2; }
+  if (z > 1) {
+    var zw = sw / z, zh = sh / z;
+    sx += (sw - zw) / 2; sy += (sh - zh) / 2;
+    sw = zw; sh = zh;
+  }
   cv.width = sw; cv.height = sh; ctx.drawImage(el, sx, sy, sw, sh, 0, 0, sw, sh);
   if (c.s) {
     var ln = drawWM().split("\n"), baseDim = Math.min(sw, sh), sc = baseDim / 380;
@@ -400,7 +453,7 @@ function onFiles(inp) {
     var rd = new FileReader();
     rd.onload = function(e) {
       var im = new Image();
-      im.onload = function() { stageImage(im, im.width, im.height, function() { idx++; nextFile(); }); };
+      im.onload = function() { stageImage(im, im.width, im.height, function() { idx++; nextFile(); }, 1); };
       im.src = e.target.result;
     };
     rd.readAsDataURL(files[idx]);
