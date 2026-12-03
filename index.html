@@ -126,7 +126,6 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
     <button type="button" class="shutter" onclick="snap()"><div class="shutter-in">📷</div></button>
     <button type="button" class="gear-btn" onclick="tPan()"><span style="font-size:16px">⚙️</span><span>Cài đặt</span></button>
   </div>
-  </div>
 </div>
 
 <div id="pan" class="panel">
@@ -183,17 +182,12 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 <script>
 var API = "https://script.google.com/macros/s/AKfycbx4iIjeCWNeguaCPmdSli3a__9fKDf1iiGdvM3WiOdLktVZEtAlvjL34Q997x3raT8E/exec";
 var c = { id: "", nm: "", url: "", curParent: "", lv3List: [], img: "", r: false, s: true, p: "pos-br", g: "GPS: Đang định vị..." };
-var isManualMode = false;
-var lastLat = 0, lastLon = 0;
-var uploadQueue = [];
-var isUploading = false;
-var totalSaved = 0;
+var isManualMode = false, lastLat = 0, lastLon = 0, uploadQueue = [], isUploading = false, totalSaved = 0;
 
 function m(t) {
   var b = document.getElementById("msg");
   if (!t) { b.style.display = "none"; return; }
-  b.innerText = t;
-  b.style.display = "block";
+  b.innerText = t; b.style.display = "block";
 }
 function toggleDrawer(forceState) {
   var d = document.getElementById("folderDrawer");
@@ -216,39 +210,34 @@ function drawWM() {
     if (tx) a.push(tx);
   }
   var e = document.getElementById("wmBox");
-  e.style.fontSize = sz + "px";
-  e.style.color = cl;
-  e.style.opacity = op / 100;
-  e.innerText = a.join("\n");
+  e.style.fontSize = sz + "px"; e.style.color = cl; e.style.opacity = op / 100; e.innerText = a.join("\n");
   return a.join("\n");
 }
 function setF(id, nm, u) {
   c.id = id; c.nm = nm; c.url = u;
   var l = document.getElementById("lbl");
-  l.style.color = "#34c759";
-  l.innerText = "📁 " + nm + " ▾";
+  l.style.color = "#34c759"; l.innerText = "📁 " + nm + " ▾";
 }
 function loadLv1() {
+  var s = document.getElementById("selLv1");
+  s.innerHTML = '<option value="">Đang tải Khách Hàng...</option>';
   fetch(API + "?action=listFolders")
     .then(function(r) { return r.json(); })
     .then(function(ar) {
-      var s = document.getElementById("selLv1");
       s.innerHTML = '<option value="">1. Chọn Khách Hàng...</option>';
       (ar || []).forEach(function(f) {
         var o = document.createElement("option");
         o.value = f.id; o.text = f.name; o.setAttribute("data-u", f.url);
         s.appendChild(o);
       });
-    }).catch(function() {});
+    }).catch(function() { s.innerHTML = '<option value="">Lỗi tải Khách Hàng (Tải lại trang)</option>'; });
 }
 function pickLv1() {
   var s = document.getElementById("selLv1"), o = s.options[s.selectedIndex], s2 = document.getElementById("selLv2"), r3 = document.getElementById("rowLv3");
   r3.style.display = "none";
   if (!o || !o.value) { c.curParent = ""; s2.style.display = "none"; return; }
-  c.curParent = o.value;
-  setF(o.value, o.text, o.getAttribute("data-u"));
-  s2.style.display = "block";
-  s2.innerHTML = '<option value="">Đang tải...</option>';
+  c.curParent = o.value; setF(o.value, o.text, o.getAttribute("data-u"));
+  s2.style.display = "block"; s2.innerHTML = '<option value="">Đang tải...</option>';
   fetch(API + "?action=listFolders&parentId=" + o.value)
     .then(function(r) { return r.json(); })
     .then(function(ar) {
@@ -263,18 +252,12 @@ function pickLv1() {
 function pickLv2() {
   var s2 = document.getElementById("selLv2"), o = s2.options[s2.selectedIndex], r3 = document.getElementById("rowLv3");
   if (!o || !o.value) { r3.style.display = "none"; return; }
-  c.curParent = o.value;
-  setF(o.value, o.text, o.getAttribute("data-u"));
-  r3.style.display = "flex";
-  document.getElementById("txtFilter").value = "";
-  var s3 = document.getElementById("selLv3");
-  s3.innerHTML = '<option value="">Đang tải điểm chụp...</option>';
+  c.curParent = o.value; setF(o.value, o.text, o.getAttribute("data-u"));
+  r3.style.display = "flex"; document.getElementById("txtFilter").value = "";
+  var s3 = document.getElementById("selLv3"); s3.innerHTML = '<option value="">Đang tải điểm chụp...</option>';
   fetch(API + "?action=listFolders&parentId=" + o.value)
     .then(function(r) { return r.json(); })
-    .then(function(ar) {
-      c.lv3List = (ar || []).reverse();
-      renderLv3Options(c.lv3List);
-    });
+    .then(function(ar) { c.lv3List = (ar || []).reverse(); renderLv3Options(c.lv3List); });
 }
 function renderLv3Options(list) {
   var s3 = document.getElementById("selLv3");
@@ -291,10 +274,7 @@ function filterLv3() {
   var isNum = /^\d+$/.test(q);
   var filtered = c.lv3List.filter(function(f) {
     var name = f.name.trim().toLowerCase();
-    if (isNum) {
-      var match = name.match(/^0*(\d+)[\.\s\-_]/);
-      return match && match[1] === String(parseInt(q, 10));
-    }
+    if (isNum) { var match = name.match(/^0*(\d+)[\.\s\-_]/); return match && match[1] === String(parseInt(q, 10)); }
     return name.indexOf(q) > -1;
   });
   renderLv3Options(filtered);
@@ -303,14 +283,9 @@ function filterLv3() {
   else s3.size = 1;
 }
 function pickLv3() {
-  var s3 = document.getElementById("selLv3");
-  s3.size = 1;
+  var s3 = document.getElementById("selLv3"); s3.size = 1;
   var o = s3.options[s3.selectedIndex];
-  if (o && o.value) {
-    c.curParent = o.value;
-    setF(o.value, o.text, o.getAttribute("data-u"));
-    toggleDrawer(false);
-  }
+  if (o && o.value) { c.curParent = o.value; setF(o.value, o.text, o.getAttribute("data-u")); toggleDrawer(false); }
 }
 function mkFolder() {
   var nm = document.getElementById("txt").value.trim();
@@ -318,261 +293,94 @@ function mkFolder() {
   m("Đang tạo thư mục...");
   var url = API + "?action=createFolder&folderName=" + encodeURIComponent(nm);
   if (c.curParent) url += "&parentId=" + c.curParent;
-  fetch(url)
-  .then(function(r) { return r.json(); })
-  .then(function(rs) {
+  fetch(url).then(function(r) { return r.json(); }).then(function(rs) {
     m("");
-    if (rs.success) {
-      setF(rs.folder.id, rs.folder.name, rs.folder.url);
-      document.getElementById("txt").value = "";
-      toggleDrawer(false);
-      alert("✓ Đã tạo thư mục: " + rs.folder.name);
-    } else alert("Lỗi: " + rs.error);
-  })
-  .catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
+    if (rs.success) { setF(rs.folder.id, rs.folder.name, rs.folder.url); document.getElementById("txt").value = ""; toggleDrawer(false); alert("✓ Đã tạo thư mục: " + rs.folder.name); }
+    else alert("Lỗi: " + rs.error);
+  }).catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
 }
 function fRat() { c.r = !c.r; document.getElementById("bRat").innerText = c.r ? "16:9" : "4:3"; }
-function fStp() {
-  c.s = !c.s;
-  document.getElementById("dStp").classList.toggle("off", !c.s);
-  document.getElementById("wmBox").style.display = c.s ? "block" : "none";
-}
-
+function fStp() { c.s = !c.s; document.getElementById("dStp").classList.toggle("off", !c.s); document.getElementById("wmBox").style.display = c.s ? "block" : "none"; }
 function processUploadQueue() {
   if (isUploading || uploadQueue.length === 0) return;
   isUploading = true;
   var job = uploadQueue.shift();
   m("⏳ Đang lưu ảnh (" + (uploadQueue.length + 1) + " chờ)...");
-
-  fetch(API, {
-    method: "POST",
-    mode: "no-cors",
-    body: JSON.stringify(job.payload)
-  })
-  .then(function() {
-    c.img = job.folderUrl;
-    isUploading = false;
-    if (uploadQueue.length > 0) {
-      processUploadQueue();
-    } else {
-      m("✓ Đã lưu toàn bộ ảnh vào Drive!");
-      setTimeout(function() { if (!isUploading && uploadQueue.length === 0) m(""); }, 2000);
-    }
-  })
-  .catch(function() {
-    isUploading = false;
-    m("⚠️ Lỗi mạng khi lưu 1 ảnh!");
-function renderLv3Options(list) {
-  var s3 = document.getElementById("selLv3");
-  s3.innerHTML = '<option value="">3. Chọn Điểm Chụp (' + list.length + ')...</option>';
-  list.forEach(function(f) {
-    var opt = document.createElement("option");
-    opt.value = f.id; opt.text = f.name; opt.setAttribute("data-u", f.url);
-    s3.appendChild(opt);
-  });
+  fetch(API, { method: "POST", mode: "no-cors", body: JSON.stringify(job.payload) })
+    .then(function() {
+      c.img = job.folderUrl; isUploading = false;
+      if (uploadQueue.length > 0) processUploadQueue();
+      else { m("✓ Đã lưu toàn bộ ảnh vào Drive!"); setTimeout(function() { if (!isUploading && uploadQueue.length === 0) m(""); }, 2000); }
+    }).catch(function() { isUploading = false; m("⚠️ Lỗi mạng khi lưu 1 ảnh!"); if (uploadQueue.length > 0) processUploadQueue(); });
 }
-function filterLv3() {
-  var q = document.getElementById("txtFilter").value.trim().toLowerCase(), s3 = document.getElementById("selLv3");
-  if (!q) { renderLv3Options(c.lv3List); s3.size = 1; return; }
-  var isNum = /^\d+$/.test(q);
-  var filtered = c.lv3List.filter(function(f) {
-    var name = f.name.trim().toLowerCase();
-    if (isNum) {
-      var match = name.match(/^0*(\d+)[\.\s\-_]/);
-      return match && match[1] === String(parseInt(q, 10));
-    }
-    return name.indexOf(q) > -1;
-  });
-  renderLv3Options(filtered);
-  if (filtered.length === 1) { s3.size = 1; s3.selectedIndex = 1; pickLv3(); }
-  else if (filtered.length > 1) s3.size = Math.min(filtered.length + 1, 6);
-  else s3.size = 1;
-}
-function pickLv3() {
-  var s3 = document.getElementById("selLv3");
-  s3.size = 1;
-  var o = s3.options[s3.selectedIndex];
-  if (o && o.value) {
-    c.curParent = o.value;
-    setF(o.value, o.text, o.getAttribute("data-u"));
-    toggleDrawer(false);
-  }
-}
-function mkFolder() {
-  var nm = document.getElementById("txt").value.trim();
-  if (!nm) return alert("Nhập tên Folder mới cần tạo!");
-  m("Đang tạo thư mục...");
-  var url = API + "?action=createFolder&folderName=" + encodeURIComponent(nm);
-  if (c.curParent) url += "&parentId=" + c.curParent;
-  fetch(url)
-  .then(function(r) { return r.json(); })
-  .then(function(rs) {
-    m("");
-    if (rs.success) {
-      setF(rs.folder.id, rs.folder.name, rs.folder.url);
-      document.getElementById("txt").value = "";
-      toggleDrawer(false);
-      alert("✓ Đã tạo thư mục: " + rs.folder.name);
-    } else alert("Lỗi: " + rs.error);
-  })
-  .catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
-}
-function fRat() { c.r = !c.r; document.getElementById("bRat").innerText = c.r ? "16:9" : "4:3"; }
-function fStp() {
-  c.s = !c.s;
-  document.getElementById("dStp").classList.toggle("off", !c.s);
-  document.getElementById("wmBox").style.display = c.s ? "block" : "none";
-}
-
-function processUploadQueue() {
-  if (isUploading || uploadQueue.length === 0) return;
-  isUploading = true;
-  var job = uploadQueue.shift();
-  m("⏳ Đang lưu ảnh (" + (uploadQueue.length + 1) + " chờ)...");
-
-  fetch(API, {
-    method: "POST",
-    mode: "no-cors",
-    body: JSON.stringify(job.payload)
-  })
-  .then(function() {
-    c.img = job.folderUrl;
-    isUploading = false;
-    if (uploadQueue.length > 0) {
-      processUploadQueue();
-    } else {
-      m("✓ Đã lưu toàn bộ ảnh vào Drive!");
-      setTimeout(function() { if (!isUploading && uploadQueue.length === 0) m(""); }, 2000);
-    }
-  })
-  .catch(function() {
-    isUploading = false;
-    m("⚠️ Lỗi mạng khi lưu 1 ảnh!");
-    if (uploadQueue.length > 0) processUploadQueue();
-  });
-}
-
 function proc(im, wo, ho) {
-  var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
-  var isPhotoLand = wo > ho;
+  var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), isPhotoLand = wo > ho;
   var rt = c.r ? (isPhotoLand ? 16/9 : 9/16) : (isPhotoLand ? 4/3 : 3/4);
   var sx = 0, sy = 0, sw = wo, sh = ho;
-  if (wo / ho > rt) { sw = ho * rt; sx = (wo - sw) / 2; }
-  else { sh = wo / rt; sy = (ho - sh) / 2; }
-  cv.width = sw; cv.height = sh;
-  ctx.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
-
+  if (wo / ho > rt) { sw = ho * rt; sx = (wo - sw) / 2; } else { sh = wo / rt; sy = (ho - sh) / 2; }
+  cv.width = sw; cv.height = sh; ctx.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
   if (c.s) {
     var ln = drawWM().split("\n"), baseDim = Math.min(sw, sh), sc = baseDim / 380;
     var rS = document.getElementById("rS"), sC = document.getElementById("sC"), rO = document.getElementById("rO");
     var fz = (rS ? parseInt(rS.value) : 14) * sc;
-    ctx.save();
-    ctx.globalAlpha = (rO ? parseInt(rO.value) : 100) / 100;
-    ctx.font = "bold " + fz + "px sans-serif";
-    ctx.fillStyle = sC ? sC.value : "#ffffff";
+    ctx.save(); ctx.globalAlpha = (rO ? parseInt(rO.value) : 100) / 100;
+    ctx.font = "bold " + fz + "px sans-serif"; ctx.fillStyle = sC ? sC.value : "#ffffff";
     ctx.shadowColor = "#000"; ctx.shadowBlur = 4 * sc;
     var pd = 16 * sc, lh = fz * 1.35, iR = c.p.indexOf("r") > -1, iB = c.p.indexOf("b") > -1;
     ctx.textAlign = iR ? "right" : "left";
     var x = iR ? (sw - pd) : pd, y = iB ? (sh - pd - (ln.length - 1) * lh) : (pd + fz);
-    ln.forEach(function(l) { ctx.fillText(l, x, y); y += lh; });
-    ctx.restore();
+    ln.forEach(function(l) { ctx.fillText(l, x, y); y += lh; }); ctx.restore();
   }
-
   var du = cv.toDataURL("image/jpeg", 0.90);
   totalSaved++;
   document.getElementById("thb").innerHTML = '<img src="' + du + '"><span id="cntBadge" class="badge" style="display:block">' + totalSaved + '</span>';
-  var pi = document.getElementById("pImg");
-  pi.src = du; pi.style.display = "block";
-  document.getElementById("guide").style.display = "none";
-
-  uploadQueue.push({
-    folderUrl: c.url,
-    payload: {
-      action: "uploadPhoto",
-      base64Data: du,
-      fileName: "NT_" + Date.now() + "_" + totalSaved + ".jpg",
-      folderId: c.id
-    }
-  });
+  var pi = document.getElementById("pImg"); pi.src = du; pi.style.display = "block"; document.getElementById("guide").style.display = "none";
+  uploadQueue.push({ folderUrl: c.url, payload: { action: "uploadPhoto", base64Data: du, fileName: "NT_" + Date.now() + "_" + totalSaved + ".jpg", folderId: c.id } });
   processUploadQueue();
 }
-
-function snap() {
-  if (!c.id) { toggleDrawer(true); return alert("Vui lòng chọn Folder chụp trước!"); }
-  document.getElementById("ncam").click();
-}
-
+function snap() { if (!c.id) { toggleDrawer(true); return alert("Vui lòng chọn Folder chụp trước!"); } document.getElementById("ncam").click(); }
 function onFile(inp) {
-  var f = inp.files[0];
-  if (!f) return;
-  m("Đang xử lý ảnh...");
+  var f = inp.files[0]; if (!f) return; m("Đang xử lý ảnh...");
   var rd = new FileReader();
-  rd.onload = function(e) {
-    var im = new Image();
-    im.onload = function() { proc(im, im.width, im.height); };
-    im.src = e.target.result;
-  };
-  reader.readAsDataURL(f);
-  inp.value = "";
+  rd.onload = function(e) { var im = new Image(); im.onload = function() { proc(im, im.width, im.height); }; im.src = e.target.result; };
+  reader.readAsDataURL(f); inp.value = "";
 }
-
 function lCam() { if (!c.id) return alert("Chọn thư mục trước!"); prompt("Gửi LINK MỞ THẲNG CAMERA này cho thợ đi chụp:", location.href.split("?")[0] + "?folderId=" + c.id); }
 function lDrv() { if (!c.url) return alert("Chọn thư mục trước!"); prompt("Gửi LINK GOOGLE DRIVE này cho khách hàng nghiệm thu:", c.url); }
 function oImg() { if (c.img) window.open(c.img, "_blank"); }
-function tPan() {
-  var pan = document.getElementById("pan"), isOpen = pan.classList.toggle("open");
-  if (!isOpen && c.id) toggleDrawer(false);
-}
+function tPan() { var pan = document.getElementById("pan"), isOpen = pan.classList.toggle("open"); if (!isOpen && c.id) toggleDrawer(false); }
 function tab(i, el) {
   document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove("active"); });
   document.querySelectorAll(".pane").forEach(function(p) { p.classList.remove("active"); });
-  el.classList.add("active");
-  document.getElementById("p" + i).classList.add("active");
+  el.classList.add("active"); document.getElementById("p" + i).classList.add("active");
 }
 function sPos(p) { c.p = p; document.getElementById("wmBox").className = "wm " + p; }
 function formatVNAddress(raw) {
-  var clean = raw.replace(/, Việt Nam$/i, "").replace(/, Vietnam$/i, "");
-  var parts = clean.split(", ");
-  if (parts.length >= 3) {
-    var city = parts.pop(), district = parts.pop();
-    return parts.join(", ") + "\n" + district + "\n" + city;
-  }
+  var clean = raw.replace(/, Việt Nam$/i, "").replace(/, Vietnam$/i, ""), parts = clean.split(", ");
+  if (parts.length >= 3) { var city = parts.pop(), district = parts.pop(); return parts.join(", ") + "\n" + district + "\n" + city; }
   return clean;
 }
-function pickNearbyAddr() {
-  var sel = document.getElementById("nearbyList");
-  if (sel && sel.value) { document.getElementById("tN").value = formatVNAddress(sel.value); drawWM(); }
-}
+function pickNearbyAddr() { var sel = document.getElementById("nearbyList"); if (sel && sel.value) { document.getElementById("tN").value = formatVNAddress(sel.value); drawWM(); } }
 function reverseGeocodeVN(lat, lon, silent) {
-  fetch(API + "?action=getAddress&lat=" + lat + "&lon=" + lon)
-    .then(function(r) { return r.json(); })
-    .then(function(res) {
-      if (!silent) m("");
-      if (isManualMode) return;
-      var sel = document.getElementById("nearbyList");
-      if (res && res.success && res.addresses && res.addresses.length > 0) {
-        document.getElementById("tN").value = formatVNAddress(res.addresses[0]);
-        drawWM();
-        sel.style.display = "block";
-        sel.innerHTML = '<option value="">📍 Vị trí hiện tại & ' + (res.addresses.length - 1) + ' điểm lân cận (Chạm đổi)...</option>';
-        res.addresses.forEach(function(addr, idx) {
-          var opt = document.createElement("option");
-          opt.value = addr;
-          opt.text = (idx === 0 ? "★ Hiện tại: " : "• Lân cận: ") + addr.replace(/, Việt Nam$/i, "");
-          sel.appendChild(opt);
-        });
-      }
-    })
-    .catch(function() { if (!silent) m(""); });
+  fetch(API + "?action=getAddress&lat=" + lat + "&lon=" + lon).then(function(r) { return r.json(); }).then(function(res) {
+    if (!silent) m(""); if (isManualMode) return;
+    var sel = document.getElementById("nearbyList");
+    if (res && res.success && res.addresses && res.addresses.length > 0) {
+      document.getElementById("tN").value = formatVNAddress(res.addresses[0]); drawWM();
+      sel.style.display = "block";
+      sel.innerHTML = '<option value="">📍 Vị trí hiện tại & ' + (res.addresses.length - 1) + ' điểm lân cận (Chạm đổi)...</option>';
+      res.addresses.forEach(function(addr, idx) {
+        var opt = document.createElement("option"); opt.value = addr;
+        opt.text = (idx === 0 ? "★ Hiện tại: " : "• Lân cận: ") + addr.replace(/, Việt Nam$/i, "");
+        sel.appendChild(opt);
+      });
+    }
+  }).catch(function() { if (!silent) m(""); });
 }
 function initAddress() {
   try {
     var savedMode = localStorage.getItem("nt_manual_mode"), savedAddr = localStorage.getItem("nt_manual_addr");
-    if (savedMode === "1") {
-      isManualMode = true;
-      document.getElementById("tN").value = savedAddr || "";
-      updateAddrModeUI(); drawWM(); return;
-    }
+    if (savedMode === "1") { isManualMode = true; document.getElementById("tN").value = savedAddr || ""; updateAddrModeUI(); drawWM(); return; }
   } catch (e) {}
   isManualMode = false; updateAddrModeUI(); autoAddressGPS(true);
 }
@@ -581,122 +389,21 @@ function updateAddrModeUI() {
   if (!bAuto || !bMan || !txt || !hint) return;
   if (isManualMode) {
     bAuto.style.background = "#3a3a3c"; bMan.style.background = "#34c759"; bMan.style.color = "#000";
-    txt.style.border = "2px solid #34c759";
-    if (sel) sel.style.display = "none";
+    txt.style.border = "2px solid #34c759"; if (sel) sel.style.display = "none";
     hint.style.color = "#34c759"; hint.innerText = "✍️ Chế độ Add thủ công: Giữ nguyên nội dung bạn nhập cho đến khi thay đổi";
   } else {
     bAuto.style.background = "#007aff"; bMan.style.background = "#3a3a3c"; bMan.style.color = "#fff";
-    txt.style.border = "1px solid #555";
-    hint.style.color = "#32ade6"; hint.innerText = "📍 Chế độ tự động: Đang dùng GPS hiện tại & gợi ý điểm lân cận";
+    txt.style.border = "1px solid #555"; hint.style.color = "#32ade6"; hint.innerText = "📍 Chế độ tự động: Đang dùng GPS hiện tại & gợi ý điểm lân cận";
   }
 }
 function switchAutoGPS() { isManualMode = false; try { localStorage.setItem("nt_manual_mode", "0"); } catch (e) {} updateAddrModeUI(); autoAddressGPS(false); }
 function switchManualAdd() {
-  isManualMode = true;
-  var txt = document.getElementById("tN");
+  isManualMode = true; var txt = document.getElementById("tN");
   try { localStorage.setItem("nt_manual_mode", "1"); localStorage.setItem("nt_manual_addr", txt.value); } catch (e) {}
   updateAddrModeUI(); txt.focus(); drawWM();
 }
 function onAddrTyping() {
-  if (!isManualMode) {
-    isManualMode = true;
-    try { localStorage.setItem("nt_manual_mode", "1"); } catch (e) {}
-    updateAddrModeUI();
-  }
-  try { localStorage.setItem("nt_manual_addr", document.getElementById("tN").value); } catch (e) {}
-  drawWM();
-}
-function autoAddressGPS(silent) {
-  if (isManualMode) return;
-  if (!navigator.geolocation) { if (!silent) alert("Trình duyệt không hỗ trợ định vị GPS!"); return; }
-  if (!silent) { m("Đang lấy tọa độ GPS..."); lastLat = 0; lastLon = 0; }
-function lCam() { if (!c.id) return alert("Chọn thư mục trước!"); prompt("Gửi LINK MỞ THẲNG CAMERA này cho thợ đi chụp:", location.href.split("?")[0] + "?folderId=" + c.id); }
-function lDrv() { if (!c.url) return alert("Chọn thư mục trước!"); prompt("Gửi LINK GOOGLE DRIVE này cho khách hàng nghiệm thu:", c.url); }
-function oImg() { if (c.img) window.open(c.img, "_blank"); }
-function tPan() {
-  var pan = document.getElementById("pan"), isOpen = pan.classList.toggle("open");
-  if (!isOpen && c.id) toggleDrawer(false);
-}
-function tab(i, el) {
-  document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove("active"); });
-  document.querySelectorAll(".pane").forEach(function(p) { p.classList.remove("active"); });
-  el.classList.add("active");
-  document.getElementById("p" + i).classList.add("active");
-}
-function sPos(p) { c.p = p; document.getElementById("wmBox").className = "wm " + p; }
-function formatVNAddress(raw) {
-  var clean = raw.replace(/, Việt Nam$/i, "").replace(/, Vietnam$/i, "");
-  var parts = clean.split(", ");
-  if (parts.length >= 3) {
-    var city = parts.pop(), district = parts.pop();
-    return parts.join(", ") + "\n" + district + "\n" + city;
-  }
-  return clean;
-}
-function pickNearbyAddr() {
-  var sel = document.getElementById("nearbyList");
-  if (sel && sel.value) { document.getElementById("tN").value = formatVNAddress(sel.value); drawWM(); }
-}
-function reverseGeocodeVN(lat, lon, silent) {
-  fetch(API + "?action=getAddress&lat=" + lat + "&lon=" + lon)
-    .then(function(r) { return r.json(); })
-    .then(function(res) {
-      if (!silent) m("");
-      if (isManualMode) return;
-      var sel = document.getElementById("nearbyList");
-      if (res && res.success && res.addresses && res.addresses.length > 0) {
-        document.getElementById("tN").value = formatVNAddress(res.addresses[0]);
-        drawWM();
-        sel.style.display = "block";
-        sel.innerHTML = '<option value="">📍 Vị trí hiện tại & ' + (res.addresses.length - 1) + ' điểm lân cận (Chạm đổi)...</option>';
-        res.addresses.forEach(function(addr, idx) {
-          var opt = document.createElement("option");
-          opt.value = addr;
-          opt.text = (idx === 0 ? "★ Hiện tại: " : "• Lân cận: ") + addr.replace(/, Việt Nam$/i, "");
-          sel.appendChild(opt);
-        });
-      }
-    })
-    .catch(function() { if (!silent) m(""); });
-}
-function initAddress() {
-  try {
-    var savedMode = localStorage.getItem("nt_manual_mode"), savedAddr = localStorage.getItem("nt_manual_addr");
-    if (savedMode === "1") {
-      isManualMode = true;
-      document.getElementById("tN").value = savedAddr || "";
-      updateAddrModeUI(); drawWM(); return;
-    }
-  } catch (e) {}
-  isManualMode = false; updateAddrModeUI(); autoAddressGPS(true);
-}
-function updateAddrModeUI() {
-  var bAuto = document.getElementById("btnAutoGPS"), bMan = document.getElementById("btnManualAdd"), txt = document.getElementById("tN"), hint = document.getElementById("addrModeHint"), sel = document.getElementById("nearbyList");
-  if (!bAuto || !bMan || !txt || !hint) return;
-  if (isManualMode) {
-    bAuto.style.background = "#3a3a3c"; bMan.style.background = "#34c759"; bMan.style.color = "#000";
-    txt.style.border = "2px solid #34c759";
-    if (sel) sel.style.display = "none";
-    hint.style.color = "#34c759"; hint.innerText = "✍️ Chế độ Add thủ công: Giữ nguyên nội dung bạn nhập cho đến khi thay đổi";
-  } else {
-    bAuto.style.background = "#007aff"; bMan.style.background = "#3a3a3c"; bMan.style.color = "#fff";
-    txt.style.border = "1px solid #555";
-    hint.style.color = "#32ade6"; hint.innerText = "📍 Chế độ tự động: Đang dùng GPS hiện tại & gợi ý điểm lân cận";
-  }
-}
-function switchAutoGPS() { isManualMode = false; try { localStorage.setItem("nt_manual_mode", "0"); } catch (e) {} updateAddrModeUI(); autoAddressGPS(false); }
-function switchManualAdd() {
-  isManualMode = true;
-  var txt = document.getElementById("tN");
-  try { localStorage.setItem("nt_manual_mode", "1"); localStorage.setItem("nt_manual_addr", txt.value); } catch (e) {}
-  updateAddrModeUI(); txt.focus(); drawWM();
-}
-function onAddrTyping() {
-  if (!isManualMode) {
-    isManualMode = true;
-    try { localStorage.setItem("nt_manual_mode", "1"); } catch (e) {}
-    updateAddrModeUI();
-  }
+  if (!isManualMode) { isManualMode = true; try { localStorage.setItem("nt_manual_mode", "1"); } catch (e) {} updateAddrModeUI(); }
   try { localStorage.setItem("nt_manual_addr", document.getElementById("tN").value); } catch (e) {}
   drawWM();
 }
@@ -711,30 +418,20 @@ function autoAddressGPS(silent) {
     if (!silent) m("Đang tải danh sách địa chỉ lân cận...");
     reverseGeocodeVN(lastLat, lastLon, silent);
   }, function(err) {
-    if (!silent) {
-      m("");
-      alert("Safari chưa cấp quyền GPS (Mã lỗi: " + err.code + "). Hãy vào Cài đặt iPhone > Quyền riêng tư > Dịch vụ định vị > Safari > Chọn 'Khi dùng Ứng dụng' & bật 'Vị trí chính xác'!");
-    }
+    if (!silent) { m(""); alert("Safari chưa cấp quyền GPS (Mã lỗi: " + err.code + "). Hãy bật Dịch vụ định vị cho Safari!"); }
   }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
 }
 
 document.getElementById("cG").checked = false;
 initAddress();
 setInterval(drawWM, 1000);
-
 var pid = new URLSearchParams(location.search).get("folderId");
 if (pid) {
   m("Đang mở thư mục...");
-  fetch(API + "?action=getFolder&folderId=" + pid)
-    .then(function(r) { return r.json(); })
-    .then(function(f) {
-      m("");
-      if (f && f.id) { setF(f.id, f.name, f.url); toggleDrawer(false); }
-      else loadLv1();
-    });
-} else {
-  loadLv1();
-}
+  fetch(API + "?action=getFolder&folderId=" + pid).then(function(r) { return r.json(); }).then(function(f) {
+    m(""); if (f && f.id) { setF(f.id, f.name, f.url); toggleDrawer(false); } else loadLv1();
+  });
+} else { loadLv1(); }
 </script>
 </body>
 </html>
