@@ -48,11 +48,13 @@ textarea,select{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;p
 <div id="msg"></div>
 <canvas id="cv" style="display:none"></canvas>
 <input type="file" id="ncam" accept="image/*" capture="environment" style="display:none" onchange="onFile(this)">
+
 <div class="top" id="sbar">
   <select id="sel" onchange="pick()"><option value="">-- Chọn Folder --</option></select>
   <input type="text" id="txt" placeholder="Tên Folder mới...">
   <button type="button" class="blue" onclick="mkFolder()">Tạo</button>
 </div>
+
 <div class="sub">
   <div id="lbl" style="font-size:12px;color:#fc0;font-weight:700;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">⚠️ Chưa chọn Folder</div>
   <div style="display:flex;gap:6px">
@@ -60,6 +62,7 @@ textarea,select{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;p
     <button type="button" onclick="fStp()">Stamp: <span id="lStp">BẬT</span><span id="dStp" class="dot"></span></button>
   </div>
 </div>
+
 <div class="area">
   <div id="box" class="box">
     <video id="vid" autoplay playsinline muted></video>
@@ -73,6 +76,7 @@ textarea,select{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;p
     <div id="wmBox" class="wm pos-br"></div>
   </div>
 </div>
+
 <div class="lbar">
   <span id="info" style="font-size:11px;color:#aaa">Khung: 4:3</span>
   <div style="display:flex;gap:6px">
@@ -80,11 +84,13 @@ textarea,select{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;p
     <button type="button" style="padding:5px 8px;font-size:11px;color:#34c759" onclick="lDrv()">📂 Link Drive</button>
   </div>
 </div>
+
 <div class="bbar">
   <div class="thumb" id="thb" onclick="oImg()">Ảnh<br>vừa chụp</div>
   <button type="button" class="shutter" onclick="snap()"><div class="shutter-in">📷</div></button>
   <button type="button" style="height:48px;font-size:11px" onclick="tPan()">⚙️<br>Cài đặt</button>
 </div>
+
 <div id="pan" class="panel">
   <div class="tabs">
     <button type="button" class="tab" onclick="tab(0,this)">Position</button>
@@ -134,8 +140,9 @@ Hồ Chí Minh</textarea>
     <button type="button" class="blue" onclick="tPan()">Xong ✓</button>
   </div>
 </div>
+
 <script>
-var API = "https://script.google.com/macros/s/AKfycbx4iIjeCWNeguaCPmdSli3a__9fKDf1iiGdvM3WiOdLktVZEtAlvjL34Q997x3raT8E/exec";
+var API = "https://google.com";
 var c = { id: "", nm: "", url: "", img: "", r: false, s: true, p: "pos-br", g: "GPS: Đang định vị...", lc: false };
 
 function m(t) {
