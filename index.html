@@ -135,14 +135,14 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
       <option value="#00ffcc">Chữ Xanh Ngọc</option>
     </select>
   </div>
-  <div class="pane active" id="p3">
-    <textarea id="tN" rows="3" oninput="drawWM()">Chung Cư New Saigon
-Nguyễn Hữu Thọ, Nhà Bè
-Hồ Chí Minh</textarea>
-    <div style="display:flex;gap:8px">
-      <button type="button" style="flex:1" onclick="svN()">💾 Save</button>
-      <button type="button" style="flex:1" onclick="ldN()">📂 Load</button>
+   <div class="pane active" id="p3">
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <button type="button" id="btnAutoGPS" class="blue" style="flex:1;font-size:12px" onclick="switchAutoGPS()">📍 1. Lấy vị trí GPS</button>
+      <button type="button" id="btnManualAdd" style="flex:1;font-size:12px;background:#3a3a3c" onclick="switchManualAdd()">✍️ 2. Add thủ công</button>
     </div>
+    <textarea id="tN" rows="3" oninput="onAddrTyping()" placeholder="Nhập địa chỉ công trình thủ công..."></textarea>
+    <div id="addrModeHint" style="font-size:11px;color:#34c759;margin-top:4px"></div>
+  </div>
   </div>
   <div class="pane" id="p4">
     <label style="font-size:12px">Độ rõ nét: <span id="vO">100</span>%</label>
@@ -502,11 +502,121 @@ function tab(i, el) {
   document.getElementById("p" + i).classList.add("active");
 }
 function sPos(p) { c.p = p; document.getElementById("wmBox").className = "wm " + p; }
-function svN() { try { localStorage.setItem("nt_n", document.getElementById("tN").value); alert("Đã lưu!"); } catch(e) {} }
-function ldN() { try { var s = localStorage.getItem("nt_n"); if (s) { document.getElementById("tN").value = s; drawWM(); } } catch(e) {} }
+var isManualMode = false;
+
+function initAddress() {
+  try {
+    var savedMode = localStorage.getItem("nt_manual_mode");
+    var savedAddr = localStorage.getItem("nt_manual_addr");
+    if (savedMode === "1") {
+      isManualMode = true;
+      document.getElementById("tN").value = savedAddr || "";
+      updateAddrModeUI();
+      drawWM();
+      return;
+    }
+  } catch (e) {}
+  isManualMode = false;
+  updateAddrModeUI();
+  autoAddressGPS(true);
+}
+
+function updateAddrModeUI() {
+  var bAuto = document.getElementById("btnAutoGPS");
+  var bMan = document.getElementById("btnManualAdd");
+  var txt = document.getElementById("tN");
+  var hint = document.getElementById("addrModeHint");
+  if (!bAuto || !bMan || !txt || !hint) return;
+
+  if (isManualMode) {
+    bAuto.style.background = "#3a3a3c";
+    bMan.style.background = "#34c759";
+    bMan.style.color = "#000";
+    txt.style.border = "2px solid #34c759";
+    hint.style.color = "#34c759";
+    hint.innerText = "✍️ Chế độ Add thủ công: Giữ nguyên nội dung bạn nhập cho đến khi thay đổi";
+  } else {
+    bAuto.style.background = "#007aff";
+    bMan.style.background = "#3a3a3c";
+    bMan.style.color = "#fff";
+    txt.style.border = "1px solid #555";
+    hint.style.color = "#32ade6";
+    hint.innerText = "📍 Chế độ tự động: Lấy địa chỉ theo vị trí GPS hiện tại";
+  }
+}
+
+function switchAutoGPS() {
+  isManualMode = false;
+  try { localStorage.setItem("nt_manual_mode", "0"); } catch (e) {}
+  updateAddrModeUI();
+  autoAddressGPS(false);
+}
+
+function switchManualAdd() {
+  isManualMode = true;
+  var txt = document.getElementById("tN");
+  try {
+    localStorage.setItem("nt_manual_mode", "1");
+    localStorage.setItem("nt_manual_addr", txt.value);
+  } catch (e) {}
+  updateAddrModeUI();
+  txt.focus();
+  drawWM();
+}
+
+function onAddrTyping() {
+  if (!isManualMode) {
+    isManualMode = true;
+    try { localStorage.setItem("nt_manual_mode", "1"); } catch (e) {}
+    updateAddrModeUI();
+  }
+  try { localStorage.setItem("nt_manual_addr", document.getElementById("tN").value); } catch (e) {}
+  drawWM();
+}
+
+function autoAddressGPS(silent) {
+  if (isManualMode) return;
+  if (!navigator.geolocation) {
+    if (!silent) alert("Trình duyệt không hỗ trợ định vị GPS!");
+    return;
+  }
+  if (!silent) m("Đang lấy vị trí hiện tại...");
+  navigator.geolocation.getCurrentPosition(function(p) {
+    if (isManualMode) return;
+    var lat = p.coords.latitude;
+    var lon = p.coords.longitude;
+    c.g = "GPS: " + lat.toFixed(5) + ", " + lon.toFixed(5);
+
+    fetch("https://openstreetmap.org" + lat + "&lon=" + lon + "&accept-language=vi")
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!silent) m("");
+        if (!isManualMode && data && data.address) {
+          var a = data.address;
+          var line1 = [a.house_number, a.road || a.pedestrian || a.suburb].filter(Boolean).join(" ");
+          var line2 = a.quarter || a.neighbourhood || a.village || a.town || "";
+          var line3 = a.city || a.state || "Hồ Chí Minh";
+          var fullAddr = [line1, line2, line3].filter(Boolean).join("\n");
+          if (fullAddr) {
+            document.getElementById("tN").value = fullAddr;
+          }
+        }
+        drawWM();
+      })
+      .catch(function() {
+        if (!silent) m("");
+        drawWM();
+      });
+  }, function() {
+    if (!silent) {
+      m("");
+      alert("Vui lòng bật Dịch vụ định vị (Location) cho Safari trên iPhone!");
+    }
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
 
 document.getElementById("cG").checked = false;
-drawWM();
+initAddress();
 setInterval(drawWM, 1000);
 cam();
 
@@ -520,13 +630,16 @@ if (pid) {
       if (f && f.id) {
         setF(f.id, f.name, f.url);
         document.getElementById("sbar").style.display = "none";
-        document.getElementById("tN").value = f.name;
-        drawWM();
+        if (!isManualMode) {
+          document.getElementById("tN").value = f.name;
+          drawWM();
+        }
       } else loadLv1();
     });
 } else {
   loadLv1();
 }
+
 </script>
 </body>
 </html>
