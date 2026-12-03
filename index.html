@@ -2,132 +2,162 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Camera Nghiệm Thu</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
-body{background:#000;color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-#msg{background:#007aff;color:#fff;text-align:center;padding:8px;font-size:13px;font-weight:700;display:none}
-.top-wrap{background:#1c1c1e;border-bottom:1px solid #333;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
-.row-bar{display:flex;gap:6px}
-select,input[type="text"]{flex:1;min-width:0;background:#2c2c2e;border:1px solid #555;color:#fff;padding:8px;border-radius:8px;font-size:13px}
-button{border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;padding:8px 12px;color:#fff;background:#3a3a3c}
-.blue{background:#007aff}
-.sub{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:#111}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34c759;margin-left:5px}
-.dot.off{background:#ff3b30}
-.area{flex:1;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden}
-.box{position:relative;height:100%;max-width:100%;aspect-ratio:3/4;background:#18181a;border:1px solid #444;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.box.r169{aspect-ratio:9/16}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;height:100dvh;width:100vw;overflow:hidden;position:relative;user-select:none}
+
+/* THÔNG BÁO NỔI */
+#msg{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(0,122,255,.95);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;z-index:100;display:none;box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap}
+
+/* KHUNG CAMERA FULL-SCREEN CHUẨN IOS */
+.cam-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:1}
+.box{position:relative;width:100%;height:100%;max-width:500px;background:#111;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:aspect-ratio .25s ease}
 video,#pImg{width:100%;height:100%;object-fit:cover;display:none}
-.guide{text-align:center;padding:20px;cursor:pointer;z-index:5}
+.guide{text-align:center;padding:24px;cursor:pointer;z-index:5}
 .grid{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
-.grid div{border:.5px solid rgba(255,255,255,.25)}
-.wm{position:absolute;padding:10px;pointer-events:none;text-shadow:1px 1px 3px #000;line-height:1.35;max-width:90%;white-space:pre-wrap;font-weight:700;z-index:10;font-size:13px}
-.pos-br{bottom:0;right:0;text-align:right}
-.pos-bl{bottom:0;left:0;text-align:left}
-.pos-tr{top:0;right:0;text-align:right}
-.pos-tl{top:0;left:0;text-align:left}
-.lbar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:#111}
-.bbar{display:flex;justify-content:space-around;align-items:center;padding:10px 16px 22px;background:#1c1c1e}
-.thumb{width:48px;height:48px;border-radius:8px;background:#2c2c2e;border:1px solid #555;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center;cursor:pointer}
+.grid div{border:.5px solid rgba(255,255,255,.2)}
+
+/* WATERMARK */
+.wm{position:absolute;padding:14px;pointer-events:none;text-shadow:0 1px 4px #000,0 0 2px #000;line-height:1.35;max-width:92%;white-space:pre-wrap;font-weight:700;z-index:10;font-size:14px}
+.pos-br{bottom:115px;right:0;text-align:right}
+.pos-bl{bottom:115px;left:0;text-align:left}
+.pos-tr{top:64px;right:0;text-align:right}
+.pos-tl{top:64px;left:0;text-align:left}
+
+/* THANH TRÊN CÙNG (DẠNG VIÊN THUỐC THU GỌN) */
+.top-hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;z-index:30;display:flex;flex-direction:column;gap:8px}
+.pill-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(28,28,30,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.15)}
+.folder-pill{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#ffcc00;cursor:pointer}
+.folder-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* NGĂN KÉO CHỌN 3 CẤP FOLDER */
+.folder-drawer{background:rgba(28,28,30,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.7)}
+.folder-drawer.collapsed{display:none}
+.row-bar{display:flex;gap:6px}
+select,input[type="text"]{flex:1;min-width:0;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:10px;border-radius:10px;font-size:14px;outline:none}
+button{border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;padding:8px 12px;color:#fff;background:#3a3a3c}
+button:active{opacity:.75}
+.blue{background:#007aff}
+.mini-btn{padding:6px 10px;font-size:12px;border-radius:8px;white-space:nowrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34c759;margin-left:5px}
+.dot.off{background:#ff3b30}
+
+/* CỤM ĐIỀU KHIỂN DƯỚI CÙNG CHUẨN CAMERA IOS */
+.bottom-hud{position:fixed;bottom:0;left:0;right:0;z-index:30;padding:12px 20px max(20px,env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.9) 60%,rgba(0,0,0,0));display:flex;flex-direction:column;gap:12px}
+.quick-links{display:flex;justify-content:center;gap:10px}
+.link-chip{background:rgba(44,44,46,.85);backdrop-filter:blur(8px);padding:6px 12px;border-radius:16px;font-size:11px;border:1px solid rgba(255,255,255,.12)}
+.controls-row{display:flex;justify-content:space-between;align-items:center;padding:0 12px}
+.thumb{width:52px;height:52px;border-radius:12px;background:#2c2c2e;border:1.5px solid rgba(255,255,255,.4);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center;cursor:pointer}
 .thumb img{width:100%;height:100%;object-fit:cover}
-.shutter{width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:0 0;padding:0;display:flex;align-items:center;justify-content:center}
-.shutter-in{width:52px;height:52px;border-radius:50%;background:#fff;color:#000;font-size:22px;display:flex;align-items:center;justify-content:center}
-.panel{position:fixed;bottom:0;left:0;right:0;background:#1c1c1e;padding:14px;border-top:2px solid #007aff;z-index:50;display:none;max-height:75dvh;overflow-y:auto}
+.shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:0 0;padding:0;display:flex;align-items:center;justify-content:center}
+.shutter-in{width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .1s}
+.shutter:active .shutter-in{transform:scale(.9)}
+.gear-btn{width:52px;height:52px;border-radius:50%;background:rgba(44,44,46,.85);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px;border:1px solid rgba(255,255,255,.15)}
+
+/* BẢNG CÀI ĐẶT DẠNG BOTTOM SHEET */
+.panel{position:fixed;bottom:0;left:0;right:0;background:#1c1c1e;padding:16px 16px max(24px,env(safe-area-inset-bottom));border-top-left-radius:20px;border-top-right-radius:20px;border-top:1px solid #444;z-index:60;display:none;max-height:80dvh;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,.8)}
 .panel.open{display:block}
-.tabs{display:flex;gap:4px;margin-bottom:10px}
-.tab{flex:1;padding:8px 2px;font-size:12px}
+.tabs{display:flex;gap:4px;margin-bottom:12px;background:#2c2c2e;padding:4px;border-radius:10px}
+.tab{flex:1;padding:8px 2px;font-size:12px;background:transparent;border-radius:8px}
 .tab.active{background:#007aff}
-.pane{display:none;flex-direction:column;gap:10px}
+.pane{display:none;flex-direction:column;gap:12px}
 .pane.active{display:flex}
-.row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #333;font-size:14px}
-textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:8px;border-radius:8px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #333;font-size:14px}
+textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:10px;border-radius:10px;font-size:14px}
 </style>
 </head>
 <body>
+
 <div id="msg"></div>
 <canvas id="cv" style="display:none"></canvas>
 <input type="file" id="ncam" accept="image/*" capture="environment" style="display:none" onchange="onFile(this)">
 
-<div class="top-wrap" id="sbar">
-  <!-- HÀNG 1: CẤP 1 (KHÁCH HÀNG) & CẤP 2 (LÊN QC / HẠ QC) -->
-  <div class="row-bar">
-    <select id="selLv1" onchange="pickLv1()"><option value="">1. Chọn Khách Hàng...</option></select>
-    <select id="selLv2" onchange="pickLv2()" style="display:none"><option value="">2. Chọn Lên QC / Hạ QC...</option></select>
-  </div>
-  <!-- HÀNG 2: CẤP 3 (LỌC SỐ / TÊN ĐIỂM CHỤP + CHỌN FOLDER CHỤP) -->
-  <div class="row-bar" id="rowLv3" style="display:none">
-    <input type="text" id="txtFilter" placeholder="Gõ số (VD: 1, 10) hoặc tên..." oninput="filterLv3()" style="max-width:42%">
-    <select id="selLv3" onchange="pickLv3()"><option value="">3. Chọn Điểm Chụp...</option></select>
-  </div>
-  <!-- HÀNG 3: TẠO FOLDER MỚI -->
-  <div class="row-bar">
-    <input type="text" id="txt" placeholder="Hoặc nhập tên tạo Folder mới...">
-    <button type="button" class="blue" onclick="mkFolder()">+ Tạo</button>
-  </div>
-</div>
-
-<div class="sub">
-  <div id="lbl" style="font-size:12px;color:#fc0;font-weight:700;max-width:54%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">⚠️ Chưa chọn Folder chụp</div>
-  <div style="display:flex;gap:6px">
-    <button type="button" class="blue" id="bRat" onclick="fRat()">4:3</button>
-    <button type="button" onclick="fStp()">Stamp: <span id="lStp">BẬT</span><span id="dStp" class="dot"></span></button>
-  </div>
-</div>
-
-<div class="area">
+<!-- KHUNG CAMERA FULL-SCREEN -->
+<div class="cam-stage">
   <div id="box" class="box">
     <video id="vid" autoplay playsinline muted></video>
     <img id="pImg" alt="Preview">
     <div id="guide" class="guide" onclick="snap()">
-      <div style="font-size:44px;margin-bottom:8px">📷</div>
-      <div style="font-weight:700;font-size:14px;margin-bottom:4px">CHẠM ĐỂ CHỤP ẢNH</div>
-      <div style="font-size:11px;color:#aaa">Tự động gắn ngày giờ & lưu vào Drive</div>
+      <div style="font-size:52px;margin-bottom:10px">📷</div>
+      <div style="font-weight:700;font-size:16px;margin-bottom:6px">CHẠM ĐỂ MỞ CAMERA</div>
+      <div style="font-size:12px;color:#aaa">Tự động gắn ngày giờ, địa chỉ & lưu Drive</div>
     </div>
     <div class="grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
     <div id="wmBox" class="wm pos-br"></div>
   </div>
 </div>
 
-<div class="lbar">
-  <span id="info" style="font-size:11px;color:#aaa">Khung: 4:3</span>
-  <div style="display:flex;gap:6px">
-    <button type="button" style="padding:5px 8px;font-size:11px;color:#32ade6" onclick="lCam()">📷 Copy Link Chụp</button>
-    <button type="button" style="padding:5px 8px;font-size:11px;color:#34c759" onclick="lDrv()">📂 Copy Link Drive</button>
+<!-- THANH ĐIỀU KHIỂN TRÊN CÙNG -->
+<div class="top-hud">
+  <div class="pill-bar">
+    <div class="folder-pill" onclick="toggleDrawer()">
+      <span id="lbl">⚠️ Chạm để chọn Folder chụp ▾</span>
+    </div>
+    <button type="button" class="blue mini-btn" id="bRat" onclick="fRat()">4:3</button>
+    <button type="button" class="mini-btn" onclick="fStp()">Stamp<span id="dStp" class="dot"></span></button>
+  </div>
+
+  <!-- NGĂN KÉO CHỌN 3 CẤP FOLDER -->
+  <div class="folder-drawer" id="folderDrawer">
+    <div class="row-bar">
+      <select id="selLv1" onchange="pickLv1()"><option value="">1. Chọn Khách Hàng...</option></select>
+      <select id="selLv2" onchange="pickLv2()" style="display:none"><option value="">2. Chọn Lên QC / Hạ QC...</option></select>
+    </div>
+    <div class="row-bar" id="rowLv3" style="display:none">
+      <input type="text" id="txtFilter" placeholder="Gõ số (VD: 1, 3)..." oninput="filterLv3()" style="max-width:38%">
+      <select id="selLv3" onchange="pickLv3()"><option value="">3. Chọn Điểm Chụp...</option></select>
+    </div>
+    <div class="row-bar">
+      <input type="text" id="txt" placeholder="Hoặc nhập tên tạo Folder mới...">
+      <button type="button" class="blue" onclick="mkFolder()">+ Tạo</button>
+      <button type="button" style="background:#48484a" onclick="toggleDrawer()">Thu gọn ▲</button>
+    </div>
   </div>
 </div>
 
-<div class="bbar">
-  <div class="thumb" id="thb" onclick="oImg()">Ảnh<br>vừa chụp</div>
-  <button type="button" class="shutter" onclick="snap()"><div class="shutter-in">📷</div></button>
-  <button type="button" style="height:48px;font-size:11px" onclick="tPan()">⚙️<br>Cài đặt</button>
+<!-- CỤM NÚT CHỤP DƯỚI CÙNG CHUẨN IOS -->
+<div class="bottom-hud">
+  <div class="quick-links">
+    <button type="button" class="link-chip" style="color:#32ade6" onclick="lCam()">📷 Copy Link Chụp</button>
+    <button type="button" class="link-chip" style="color:#34c759" onclick="lDrv()">📂 Copy Link Drive</button>
+  </div>
+  <div class="controls-row">
+    <div class="thumb" id="thb" onclick="oImg()">Ảnh<br>vừa chụp</div>
+    <button type="button" class="shutter" onclick="snap()"><div class="shutter-in"></div></button>
+    <button type="button" class="gear-btn" onclick="tPan()"><span style="font-size:18px">⚙️</span><span>Cài đặt</span></button>
+  </div>
 </div>
 
+<!-- BẢNG CÀI ĐẶT WATERMARK -->
 <div id="pan" class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span style="font-weight:700;font-size:15px">Cài đặt hiển thị ảnh</span>
+    <button type="button" class="blue mini-btn" onclick="tPan()">Xong ✓</button>
+  </div>
   <div class="tabs">
-    <button type="button" class="tab" onclick="tab(0,this)">Position</button>
-    <button type="button" class="tab" onclick="tab(1,this)">Format</button>
-    <button type="button" class="tab" onclick="tab(2,this)">Font</button>
-    <button type="button" class="tab active" onclick="tab(3,this)">Input</button>
-    <button type="button" class="tab" onclick="tab(4,this)">Opacity</button>
+    <button type="button" class="tab" onclick="tab(0,this)">Vị trí</button>
+    <button type="button" class="tab" onclick="tab(1,this)">Nội dung</button>
+    <button type="button" class="tab" onclick="tab(2,this)">Cỡ chữ</button>
+    <button type="button" class="tab active" onclick="tab(3,this)">Địa chỉ</button>
+    <button type="button" class="tab" onclick="tab(4,this)">Độ mờ</button>
   </div>
   <div class="pane" id="p0">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <button type="button" onclick="sPos('pos-tl')">Trên Trái</button>
-      <button type="button" onclick="sPos('pos-tr')">Trên Phải</button>
-      <button type="button" onclick="sPos('pos-bl')">Dưới Trái</button>
-      <button type="button" onclick="sPos('pos-br')">Dưới Phải</button>
+      <button type="button" onclick="sPos('pos-tl')">↖ Trên Trái</button>
+      <button type="button" onclick="sPos('pos-tr')">↗ Trên Phải</button>
+      <button type="button" onclick="sPos('pos-bl')">↙ Dưới Trái</button>
+      <button type="button" onclick="sPos('pos-br')">↘ Dưới Phải</button>
     </div>
   </div>
   <div class="pane" id="p1">
     <div class="row"><span>Ngày & Giờ</span><input type="checkbox" id="cD" checked onchange="drawWM()"></div>
     <div class="row"><span>Tọa độ GPS</span><input type="checkbox" id="cG" onchange="drawWM()"></div>
-    <div class="row"><span>Ghi chú / Địa chỉ</span><input type="checkbox" id="cN" checked onchange="drawWM()"></div>
-    <button type="button" onclick="gps()">📍 Cập nhật GPS</button>
+    <div class="row"><span>Địa chỉ / Ghi chú</span><input type="checkbox" id="cN" checked onchange="drawWM()"></div>
   </div>
   <div class="pane" id="p2">
-    <label style="font-size:12px">Cỡ chữ: <span id="vS">14</span>px</label>
+    <label style="font-size:13px">Cỡ chữ: <span id="vS">14</span>px</label>
     <input type="range" id="rS" min="10" max="26" value="14" oninput="drawWM()">
     <select id="sC" onchange="drawWM()">
       <option value="#ffffff">Chữ Trắng</option>
@@ -135,34 +165,41 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
       <option value="#00ffcc">Chữ Xanh Ngọc</option>
     </select>
   </div>
-   <div class="pane active" id="p3">
-    <div style="display:flex;gap:6px;margin-bottom:6px">
+  <div class="pane active" id="p3">
+    <div style="display:flex;gap:6px">
       <button type="button" id="btnAutoGPS" class="blue" style="flex:1;font-size:12px" onclick="switchAutoGPS()">📍 1. Lấy vị trí GPS</button>
       <button type="button" id="btnManualAdd" style="flex:1;font-size:12px;background:#3a3a3c" onclick="switchManualAdd()">✍️ 2. Add thủ công</button>
     </div>
-    <textarea id="tN" rows="3" oninput="onAddrTyping()" placeholder="Nhập địa chỉ công trình thủ công..."></textarea>
-    <div id="addrModeHint" style="font-size:11px;color:#34c759;margin-top:4px"></div>
-  </div>
+    <textarea id="tN" rows="3" oninput="onAddrTyping()" placeholder="Đang định vị hoặc nhập địa chỉ thủ công..."></textarea>
+    <div id="addrModeHint" style="font-size:11px;color:#34c759"></div>
   </div>
   <div class="pane" id="p4">
-    <label style="font-size:12px">Độ rõ nét: <span id="vO">100</span>%</label>
+    <label style="font-size:13px">Độ rõ nét: <span id="vO">100</span>%</label>
     <input type="range" id="rO" min="30" max="100" value="100" oninput="drawWM()">
-  </div>
-  <div style="display:flex;justify-content:space-between;margin-top:12px">
-    <button type="button" onclick="document.getElementById('tN').value='';drawWM()">Reset</button>
-    <button type="button" class="blue" onclick="tPan()">Xong ✓</button>
   </div>
 </div>
 
 <script>
 var API = "https://script.google.com/macros/s/AKfycbx4iIjeCWNeguaCPmdSli3a__9fKDf1iiGdvM3WiOdLktVZEtAlvjL34Q997x3raT8E/exec";
 var c = { id: "", nm: "", url: "", curParent: "", lv3List: [], img: "", r: false, s: true, p: "pos-br", g: "GPS: Đang định vị...", lc: false };
+var isManualMode = false;
+var watchId = null;
+var lastLat = 0, lastLon = 0;
 
 function m(t) {
   var b = document.getElementById("msg");
   if (!t) { b.style.display = "none"; return; }
   b.innerText = t;
   b.style.display = "block";
+}
+
+function toggleDrawer(forceState) {
+  var d = document.getElementById("folderDrawer");
+  if (typeof forceState === "boolean") {
+    d.classList.toggle("collapsed", !forceState);
+  } else {
+    d.classList.toggle("collapsed");
+  }
 }
 
 function drawWM() {
@@ -188,14 +225,25 @@ function drawWM() {
   return a.join("\n");
 }
 
-function gps() {
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(function(p) {
-      c.g = "GPS: " + p.coords.latitude.toFixed(5) + ", " + p.coords.longitude.toFixed(5);
-      drawWM();
-    }, function() { c.g = "GPS: Chưa bật vị trí"; drawWM(); });
+function isLandscape() {
+  if (window.screen && window.screen.orientation && window.screen.orientation.angle !== undefined) {
+    return Math.abs(window.screen.orientation.angle) === 90;
+  }
+  return window.innerWidth > window.innerHeight;
+}
+
+function updateBoxOrientation() {
+  var box = document.getElementById("box");
+  var land = isLandscape();
+  if (c.r) {
+    box.style.aspectRatio = land ? "16/9" : "9/16";
+  } else {
+    box.style.aspectRatio = land ? "4/3" : "3/4";
   }
 }
+
+window.addEventListener("resize", updateBoxOrientation);
+window.addEventListener("orientationchange", updateBoxOrientation);
 
 function cam() {
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -213,7 +261,7 @@ function setF(id, nm, u) {
   c.id = id; c.nm = nm; c.url = u;
   var l = document.getElementById("lbl");
   l.style.color = "#34c759";
-  l.innerText = "📁 " + nm;
+  l.innerText = "📁 " + nm + " ▾";
 }
 
 function loadLv1() {
@@ -307,7 +355,6 @@ function filterLv3() {
   var filtered = c.lv3List.filter(function(f) {
     var name = f.name.trim().toLowerCase();
     if (isNum) {
-      // Chỉ khớp chính xác số thứ tự ở đầu tên thư mục (VD: gõ "1" chỉ ra "1." hoặc "1 ")
       var match = name.match(/^0*(\d+)[\.\s\-_]/);
       return match && match[1] === String(parseInt(q, 10));
     }
@@ -319,7 +366,6 @@ function filterLv3() {
     s3.selectedIndex = 1;
     pickLv3();
   } else if (filtered.length > 1) {
-    // Tự động xổ danh sách bên phải ra đúng số dòng khớp để chọn ngay
     s3.size = Math.min(filtered.length + 1, 6);
   } else {
     s3.size = 1;
@@ -333,23 +379,10 @@ function pickLv3() {
   if (o && o.value) {
     c.curParent = o.value;
     setF(o.value, o.text, o.getAttribute("data-u"));
-    document.getElementById("tN").value = o.text;
-    drawWM();
-    
-    // Làm nổi bật khung chụp báo hiệu đã sẵn sàng
-    var box = document.getElementById("box");
-    box.style.border = "2px solid #34c759";
-    var guide = document.getElementById("guide");
-    if (guide && guide.style.display !== "none") {
-      guide.innerHTML = '<div style="font-size:48px;margin-bottom:8px">📸</div>' +
-        '<div style="font-weight:700;font-size:15px;color:#34c759;margin-bottom:6px">ĐÃ CHỌN: ' + o.text + '</div>' +
-        '<div style="background:#007aff;color:#fff;padding:10px 18px;border-radius:20px;font-weight:700;font-size:13px;display:inline-block">CHẠM VÀO ĐÂY ĐỂ MỞ CAMERA</div>';
-    }
+    toggleDrawer(false);
     if (!c.lc) cam();
   }
 }
-
-
 
 function mkFolder() {
   var nm = document.getElementById("txt").value.trim();
@@ -365,54 +398,27 @@ function mkFolder() {
     if (rs.success) {
       setF(rs.folder.id, rs.folder.name, rs.folder.url);
       document.getElementById("txt").value = "";
-      document.getElementById("tN").value = rs.folder.name;
-      drawWM();
-      if (document.getElementById("rowLv3").style.display === "flex") pickLv2();
-      else if (document.getElementById("selLv2").style.display === "block") pickLv1();
-      else loadLv1();
+      toggleDrawer(false);
       alert("✓ Đã tạo thư mục: " + rs.folder.name);
     } else alert("Lỗi: " + rs.error);
   })
   .catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
 }
 
-function isLandscape() {
-  if (window.screen && window.screen.orientation && window.screen.orientation.angle !== undefined) {
-    return Math.abs(window.screen.orientation.angle) === 90;
-  }
-  return window.innerWidth > window.innerHeight;
-}
-
-function updateBoxOrientation() {
-  var box = document.getElementById("box");
-  var land = isLandscape();
-  if (c.r) {
-    box.style.aspectRatio = land ? "16/9" : "9/16";
-  } else {
-    box.style.aspectRatio = land ? "4/3" : "3/4";
-  }
-}
-
-window.addEventListener("resize", updateBoxOrientation);
-window.addEventListener("orientationchange", updateBoxOrientation);
-
 function fRat() {
   c.r = !c.r;
   updateBoxOrientation();
   document.getElementById("bRat").innerText = c.r ? "16:9" : "4:3";
-  document.getElementById("info").innerText = c.r ? "Khung: 16:9" : "Khung: 4:3";
 }
 
 function fStp() {
   c.s = !c.s;
-  document.getElementById("lStp").innerText = c.s ? "BẬT" : "TẮT";
   document.getElementById("dStp").classList.toggle("off", !c.s);
   document.getElementById("wmBox").style.display = c.s ? "block" : "none";
 }
 
 function proc(el, wo, ho, fm) {
   var cv = document.getElementById("cv"), ctx = cv.getContext("2d");
-  // Tự động nhận diện ảnh chụp ngang hay dọc để cắt đúng tỷ lệ
   var isPhotoLand = wo > ho;
   var rt = c.r ? (isPhotoLand ? 16/9 : 9/16) : (isPhotoLand ? 4/3 : 3/4);
   var sx = 0, sy = 0, sw = wo, sh = ho;
@@ -423,7 +429,6 @@ function proc(el, wo, ho, fm) {
 
   if (c.s) {
     var ln = drawWM().split("\n");
-    // Tính tỷ lệ chữ theo cạnh ngắn nhất để chụp ngang hay dọc cỡ chữ đều chuẩn đẹp
     var baseDim = Math.min(sw, sh);
     var sc = baseDim / 380;
     var rS = document.getElementById("rS"), sC = document.getElementById("sC"), rO = document.getElementById("rO");
@@ -463,12 +468,14 @@ function proc(el, wo, ho, fm) {
 }
 
 function snap() {
-  if (!c.id) return alert("Vui lòng chọn Folder chụp hoặc bấm '+ Tạo' trước khi chụp!");
+  if (!c.id) {
+    toggleDrawer(true);
+    return alert("Vui lòng chọn Folder chụp trước!");
+  }
   var v = document.getElementById("vid");
   if (c.lc && v.videoWidth) proc(v, v.videoWidth, v.videoHeight, false);
   else document.getElementById("ncam").click();
 }
-
 
 function onFile(inp) {
   var f = inp.files[0];
@@ -494,7 +501,12 @@ function lDrv() {
 }
 function oImg() { if (c.img) window.open(c.img, "_blank"); }
 
-function tPan() { document.getElementById("pan").classList.toggle("open"); }
+function tPan() {
+  var pan = document.getElementById("pan");
+  var isOpen = pan.classList.toggle("open");
+  if (!isOpen && c.id) toggleDrawer(false);
+}
+
 function tab(i, el) {
   document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove("active"); });
   document.querySelectorAll(".pane").forEach(function(p) { p.classList.remove("active"); });
@@ -502,7 +514,64 @@ function tab(i, el) {
   document.getElementById("p" + i).classList.add("active");
 }
 function sPos(p) { c.p = p; document.getElementById("wmBox").className = "wm " + p; }
-var isManualMode = false;
+
+function calcDistMeters(lat1, lon1, lat2, lon2) {
+  var R = 6371000;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLon = (lon2 - lon1) * Math.PI / 180;
+  var a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLon/2) * Math.sin(dLon/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function reverseGeocodeVN(lat, lon, silent) {
+  var osmUrl = "https://openstreetmap.org" + lat + "&lon=" + lon + "&zoom=18&addressdetails=1&accept-language=vi";
+  var bdcUrl = "https://bigdatacloud.net" + lat + "&longitude=" + lon + "&localityLanguage=vi";
+
+  Promise.all([
+    fetch(osmUrl).then(function(r) { return r.json(); }).catch(function() { return null; }),
+    fetch(bdcUrl).then(function(r) { return r.json(); }).catch(function() { return null; })
+  ]).then(function(results) {
+    if (!silent) m("");
+    if (isManualMode) return;
+
+    var osm = results[0];
+    var bdc = results[1];
+    var street = "", ward = "", district = "", city = "";
+
+    if (osm && osm.address) {
+      var a = osm.address;
+      var num = a.house_number || "";
+      var road = a.road || a.pedestrian || a.street || "";
+      street = [num, road].filter(Boolean).join(" ");
+      ward = a.quarter || a.suburb || a.neighbourhood || a.village || "";
+      district = a.city_district || a.district || a.county || "";
+      city = a.city || a.state || "";
+    }
+
+    if (bdc) {
+      if (!ward && bdc.locality) ward = bdc.locality;
+      if (!city && bdc.city) city = bdc.city;
+      if (!district && bdc.localityInfo && bdc.localityInfo.administrative) {
+        bdc.localityInfo.administrative.forEach(function(item) {
+          if (item.name && (item.name.indexOf("Quận") > -1 || item.name.indexOf("Huyện") > -1 || item.name.indexOf("Thủ Đức") > -1)) {
+            district = item.name;
+          }
+        });
+      }
+    }
+
+    var line1 = street || (osm && osm.name ? osm.name : "");
+    var line2 = [ward, district].filter(Boolean).join(", ");
+    var fullAddr = [line1, line2, city].filter(Boolean).join("\n");
+
+    if (fullAddr) {
+      document.getElementById("tN").value = fullAddr;
+      drawWM();
+    }
+  });
+}
 
 function initAddress() {
   try {
@@ -541,7 +610,7 @@ function updateAddrModeUI() {
     bMan.style.color = "#fff";
     txt.style.border = "1px solid #555";
     hint.style.color = "#32ade6";
-    hint.innerText = "📍 Chế độ tự động: Lấy địa chỉ theo vị trí GPS hiện tại";
+    hint.innerText = "📍 Chế độ tự động: Cập nhật theo vị trí GPS hiện tại";
   }
 }
 
@@ -554,6 +623,10 @@ function switchAutoGPS() {
 
 function switchManualAdd() {
   isManualMode = true;
+  if (watchId !== null) {
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
   var txt = document.getElementById("tN");
   try {
     localStorage.setItem("nt_manual_mode", "1");
@@ -567,6 +640,10 @@ function switchManualAdd() {
 function onAddrTyping() {
   if (!isManualMode) {
     isManualMode = true;
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+    }
     try { localStorage.setItem("nt_manual_mode", "1"); } catch (e) {}
     updateAddrModeUI();
   }
@@ -580,42 +657,43 @@ function autoAddressGPS(silent) {
     if (!silent) alert("Trình duyệt không hỗ trợ định vị GPS!");
     return;
   }
-  if (!silent) m("Đang lấy vị trí hiện tại...");
-  navigator.geolocation.getCurrentPosition(function(p) {
+  if (!silent) {
+    m("Đang định vị chính xác GPS...");
+    lastLat = 0; lastLon = 0;
+  }
+
+  if (watchId !== null) {
+    navigator.geolocation.clearWatch(watchId);
+  }
+
+  watchId = navigator.geolocation.watchPosition(function(p) {
     if (isManualMode) return;
     var lat = p.coords.latitude;
     var lon = p.coords.longitude;
     c.g = "GPS: " + lat.toFixed(5) + ", " + lon.toFixed(5);
 
-    fetch("https://openstreetmap.org" + lat + "&lon=" + lon + "&accept-language=vi")
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        if (!silent) m("");
-        if (!isManualMode && data && data.address) {
-          var a = data.address;
-          var line1 = [a.house_number, a.road || a.pedestrian || a.suburb].filter(Boolean).join(" ");
-          var line2 = a.quarter || a.neighbourhood || a.village || a.town || "";
-          var line3 = a.city || a.state || "Hồ Chí Minh";
-          var fullAddr = [line1, line2, line3].filter(Boolean).join("\n");
-          if (fullAddr) {
-            document.getElementById("tN").value = fullAddr;
-          }
-        }
-        drawWM();
-      })
-      .catch(function() {
-        if (!silent) m("");
-        drawWM();
-      });
+    if (lastLat === 0 || calcDistMeters(lastLat, lastLon, lat, lon) > 30) {
+      lastLat = lat;
+      lastLon = lon;
+      reverseGeocodeVN(lat, lon, silent);
+      silent = true;
+    } else {
+      drawWM();
+    }
   }, function() {
     if (!silent) {
       m("");
-      alert("Vui lòng bật Dịch vụ định vị (Location) cho Safari trên iPhone!");
+      alert("Không lấy được vị trí! Hãy vào Cài đặt iPhone > Quyền riêng tư > Dịch vụ định vị > Safari > Bật 'Vị trí chính xác'.");
     }
-  }, { enableHighAccuracy: true, timeout: 10000 });
+  }, {
+    enableHighAccuracy: true,
+    maximumAge: 0,
+    timeout: 15000
+  });
 }
 
 document.getElementById("cG").checked = false;
+updateBoxOrientation();
 initAddress();
 setInterval(drawWM, 1000);
 cam();
@@ -629,17 +707,12 @@ if (pid) {
       m("");
       if (f && f.id) {
         setF(f.id, f.name, f.url);
-        document.getElementById("sbar").style.display = "none";
-        if (!isManualMode) {
-          document.getElementById("tN").value = f.name;
-          drawWM();
-        }
+        toggleDrawer(false);
       } else loadLv1();
     });
 } else {
   loadLv1();
 }
-
 </script>
 </body>
 </html>
