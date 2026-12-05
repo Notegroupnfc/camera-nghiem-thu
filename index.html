@@ -183,12 +183,13 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
     <span style="font-weight:700;font-size:15px">Cài đặt hiển thị ảnh</span>
     <button type="button" class="blue mini-btn" onclick="tPan()">Xong ✓</button>
   </div>
-  <div class="tabs">
+   <div class="tabs">
     <button type="button" class="tab" onclick="tab(0,this)">Vị trí</button>
     <button type="button" class="tab" onclick="tab(1,this)">Nội dung</button>
     <button type="button" class="tab" onclick="tab(2,this)">Cỡ chữ</button>
     <button type="button" class="tab active" onclick="tab(3,this)">Địa chỉ</button>
     <button type="button" class="tab" onclick="tab(4,this)">Độ mờ</button>
+    <button type="button" class="tab" onclick="tab(5,this);loadPerms()">Phân quyền</button>
   </div>
   <div class="pane" id="p0">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -226,6 +227,18 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
   <div class="pane" id="p4">
     <label style="font-size:13px">Độ rõ nét: <span id="vO">100</span>%</label>
     <input type="range" id="rO" min="30" max="100" value="100" oninput="drawWM()">
+  </div>
+    <div class="pane" id="p5">
+    <div id="permFolderTitle" style="font-size:12px;color:#ffcc00;font-weight:700">⚠️ Chưa chọn Folder để phân quyền</div>
+    <div style="display:flex;gap:6px">
+      <input type="email" id="inpPermEmail" placeholder="Nhập Gmail thợ hoặc khách..." style="flex:2;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:10px;border-radius:10px;font-size:13px;outline:none">
+      <select id="selPermRole" style="flex:1;font-size:12px;padding:8px">
+        <option value="editor">Thợ chụp (Sửa)</option>
+        <option value="viewer">Khách (Xem)</option>
+      </select>
+    </div>
+    <button type="button" class="green" onclick="addPermEmail()">+ Cấp quyền Email này</button>
+    <div id="permList" style="display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;margin-top:4px"></div>
   </div>
 </div>
 
@@ -520,6 +533,77 @@ function autoAddressGPS(silent) {
     if (isManualMode) return; lastLat = p.coords.latitude; lastLon = p.coords.longitude; c.g = "GPS: " + lastLat.toFixed(5) + ", " + lastLon.toFixed(5);
     if (!silent) m("Đang tải danh sách địa chỉ lân cận..."); reverseGeocodeVN(lastLat, lastLon, silent);
   }, function(err) { if (!silent) { m(""); alert("Safari chưa cấp quyền GPS (Mã lỗi: " + err.code + ")!"); } }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+}
+/* QUẢN LÝ PHÂN QUYỀN EMAIL TRÊN FOLDER */
+function loadPerms() {
+  var titleEl = document.getElementById("permFolderTitle");
+  var listEl = document.getElementById("permList");
+  if (!c.id) {
+    titleEl.innerText = "⚠️ Vui lòng chọn Folder ở thanh trên cùng trước!";
+    listEl.innerHTML = "";
+    return;
+  }
+  titleEl.innerText = "📁 Đang phân quyền cho: " + c.nm;
+  listEl.innerHTML = '<div style="font-size:12px;color:#aaa">Đang tải danh sách Email...</div>';
+
+  fetch(API + "?action=getPermissions&folderId=" + c.id)
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (!res || !res.success) {
+        listEl.innerHTML = '<div style="font-size:12px;color:#ff3b30">Không tải được danh sách (Kiểm tra lại bản Deploy Apps Script).</div>';
+        return;
+      }
+      var html = "";
+      if (res.owner) {
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;background:#2c2c2e;padding:8px 10px;border-radius:8px;font-size:12px"><span>👑 ' + res.owner + '</span><span style="color:#ffcc00;font-weight:700">Chủ sở hữu</span></div>';
+      }
+      (res.users || []).forEach(function(u) {
+        var roleLabel = u.role === "Editor" ? '<span style="color:#34c759">Thợ (Sửa)</span>' : '<span style="color:#32ade6">Khách (Xem)</span>';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;background:#2c2c2e;padding:8px 10px;border-radius:8px;font-size:12px">' +
+                  '<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%">' + u.email + '<br>' + roleLabel + '</div>' +
+                  '<button type="button" style="background:#ff3b30;padding:4px 8px;font-size:11px" onclick="removePermEmail(\'' + u.email + '\')">Xóa</button>' +
+                '</div>';
+      });
+      listEl.innerHTML = html || '<div style="font-size:12px;color:#aaa">Chưa chia sẻ cho Email nào.</div>';
+    })
+    .catch(function() {
+      listEl.innerHTML = '<div style="font-size:12px;color:#ff3b30">Lỗi kết nối máy chủ!</div>';
+    });
+}
+
+function addPermEmail() {
+  if (!c.id) return alert("Vui lòng chọn Folder cần phân quyền trước!");
+  var inp = document.getElementById("inpPermEmail");
+  var email = inp.value.trim();
+  var role = document.getElementById("selPermRole").value;
+  if (!email || email.indexOf("@") === -1) return alert("Vui lòng nhập địa chỉ Email hợp lệ!");
+
+  m("Đang cấp quyền cho " + email + "...");
+  fetch(API + "?action=addPermission&folderId=" + c.id + "&email=" + encodeURIComponent(email) + "&role=" + role)
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      m("");
+      if (res && res.success) {
+        inp.value = "";
+        loadPerms();
+        alert("✓ Đã cấp quyền thành công cho: " + email);
+      } else {
+        alert("Lỗi cấp quyền: " + (res && res.error ? res.error : "Không xác định"));
+      }
+    })
+    .catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
+}
+
+function removePermEmail(email) {
+  if (!c.id || !confirm("Thu hồi quyền truy cập của " + email + "?")) return;
+  m("Đang xóa quyền...");
+  fetch(API + "?action=removePermission&folderId=" + c.id + "&email=" + encodeURIComponent(email))
+    .then(function(r) { return r.json(); })
+    .then(function() {
+      m("");
+      loadPerms();
+    })
+    .catch(function() { m(""); });
 }
 
 document.getElementById("cG").checked = false;
