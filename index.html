@@ -254,7 +254,7 @@ function drawWM() {
   var a = [];
   if (document.getElementById("cD").checked) {
     var d = new Date(), p = function(n) { return n < 10 ? "0" + n : n; };
-    a.push(p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()));
+    a.push(p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()));
   }
   if (document.getElementById("cG").checked) a.push(c.g);
   if (document.getElementById("cN").checked) { var tx = document.getElementById("tN").value.trim(); if (tx) a.push(tx); }
