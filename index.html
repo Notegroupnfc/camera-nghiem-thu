@@ -480,10 +480,21 @@ function tab(i, el) {
 }
 function sPos(p) { c.p = p; document.getElementById("wmBox").className = "wm " + p; }
 function formatVNAddress(raw) {
-  var clean = raw.replace(/, Việt Nam$/i, "").replace(/, Vietnam$/i, ""), parts = clean.split(", ");
-  if (parts.length >= 3) { var city = parts.pop(), district = parts.pop(); return parts.join(", ") + "\n" + district + "\n" + city; }
+  var clean = raw.replace(/, Việt Nam$/i, "").replace(/, Vietnam$/i, "");
+  var parts = clean.split(", ");
+  if (parts.length >= 4) {
+    var building = parts.shift(); // Tách riêng Tên Tòa Nhà lên dòng đầu tiên
+    var city = parts.pop();
+    var district = parts.pop();
+    return building + "\n" + parts.join(", ") + "\n" + district + "\n" + city;
+  }
+  if (parts.length === 3) {
+    var city = parts.pop(), district = parts.pop();
+    return parts.join(", ") + "\n" + district + "\n" + city;
+  }
   return clean;
 }
+
 function pickNearbyAddr() { var sel = document.getElementById("nearbyList"); if (sel && sel.value) { document.getElementById("tN").value = formatVNAddress(sel.value); drawWM(); } }
 function reverseGeocodeVN(lat, lon, silent) {
   fetch(API + "?action=getAddress&lat=" + lat + "&lon=" + lon).then(function(r) { return r.json(); }).then(function(res) {
