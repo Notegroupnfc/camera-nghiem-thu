@@ -476,29 +476,24 @@ async function checkDriveHasFile(folderId, fileName, retries) {
   }
   return false;
 }
-
-async function uploadSingleJob(job) {
-  var existsBefore = await checkDriveHasFile(job.payload.folderId, job.payload.fileName, 1);
-  if (existsBefore) {
-    c.img = job.folderUrl;
-    await deleteOfflineJob(job.id);
-    return true;
+async function verifyBatchOnDrive(folderId, fileNames, retries) {
+  var queryNames = fileNames.join(",");
+  for (var i = 0; i < retries; i++) {
+    try {
+      var url = API + "?action=checkFiles&folderId=" + encodeURIComponent(folderId) + "&fileNames=" + encodeURIComponent(queryNames) + "&t=" + Date.now();
+      var r = await fetchWithTimeout(url, {}, 8000);
+      var res = await r.json();
+      if (res && res.success && Array.isArray(res.found)) {
+        if (res.found.length === fileNames.length || i === retries - 1) {
+          return res.found;
+        }
+      }
+    } catch (e) {}
+    if (i < retries - 1) {
+      await new Promise(function(resolve) { setTimeout(resolve, 800); });
+    }
   }
-
-  await fetchWithTimeout(API, {
-    method: "POST",
-    mode: "no-cors",
-    body: JSON.stringify(job.payload)
-  }, 25000);
-
-  await new Promise(function(res) { setTimeout(res, 700); });
-  var confirmed = await checkDriveHasFile(job.payload.folderId, job.payload.fileName, 5);
-  if (confirmed) {
-    c.img = job.folderUrl;
-    await deleteOfflineJob(job.id);
-    return true;
-  }
-  return false;
+  return [];
 }
 
 async function syncOfflineQueue() {
@@ -517,7 +512,7 @@ async function syncOfflineQueue() {
       var currentJobs = await getAllOfflineJobs();
       if (!currentJobs || currentJobs.length === 0) {
         m("0");
-        setTimeout(function() { m(""); }, 1000);
+        setTimeout(function() { m(""); }, 800);
         break;
       }
 
@@ -528,18 +523,33 @@ async function syncOfflineQueue() {
 
       m(String(currentJobs.length));
 
-      // Đẩy song song 3 ảnh cùng lúc để tăng tốc độ gấp 3 lần
-      var batch = currentJobs.slice(0, 3);
-      var results = await Promise.all(batch.map(function(job) {
-        return uploadSingleJob(job).catch(function() { return false; });
+      // Gửi song song 5 ảnh gốc cùng lúc
+      var batch = currentJobs.slice(0, 5);
+      await Promise.all(batch.map(function(job) {
+        return fetchWithTimeout(API, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(job.payload)
+        }, 25000).catch(function() {});
       }));
 
-      var remAfter = await getAllOfflineJobs();
-      m(String(remAfter.length));
+      // Chờ 350ms rồi kiểm tra 1 lần duy nhất cho cả 5 tấm
+      await new Promise(function(res) { setTimeout(res, 350); });
+      var folderId = batch[0].payload.folderId;
+      var names = batch.map(function(j) { return j.payload.fileName; });
+      var foundNames = await verifyBatchOnDrive(folderId, names, 4);
 
-      // Nếu cả 3 tấm đều lỗi mạng thì tạm dừng chờ sóng ổn định
-      if (results.indexOf(true) === -1 && remAfter.length > 0) {
-        m("📴 Mất mạng: " + remAfter.length);
+      if (foundNames.length > 0) {
+        for (var i = 0; i < batch.length; i++) {
+          if (foundNames.indexOf(batch[i].payload.fileName) > -1) {
+            c.img = batch[i].folderUrl;
+            await deleteOfflineJob(batch[i].id);
+          }
+        }
+        var remAfter = await getAllOfflineJobs();
+        m(String(remAfter.length));
+      } else {
+        m("📴 Mất mạng: " + currentJobs.length);
         break;
       }
     }
@@ -550,7 +560,6 @@ async function syncOfflineQueue() {
     isUploading = false;
   }
 }
-
 
 
 function detectUltraWideLens() {
