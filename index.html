@@ -108,15 +108,13 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 <div id="burstOverlay" class="burst-overlay">
   <video id="bVid" autoplay playsinline webkit-playsinline muted></video>
   <div id="bFlash" class="burst-flash"></div>
-    <div class="burst-top">
-    <span id="bCounter" style="background:rgba(0,0,0,.7);padding:6px 10px;border-radius:14px;font-size:12px;font-weight:700;color:#ffcc00">Đã chụp: 0 ảnh</span>
-    <button type="button" class="mini-btn" style="background:rgba(44,44,46,.9);border:1px solid rgba(255,255,255,.2)" onclick="fStp()">Stamp<span id="dStpBurst" class="dot"></span></button>
+  <div id="bWmPreview" class="wm pos-br" style="bottom:145px"></div>
+  <div class="burst-top" style="padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))">
+    <span id="bCounter" style="background:rgba(0,0,0,.75);padding:6px 10px;border-radius:14px;font-size:12px;font-weight:700;color:#ffcc00">Đã chụp: 0 ảnh</span>
+    <button type="button" class="mini-btn" style="background:rgba(44,44,46,.9);border:1px solid rgba(255,255,255,.25)" onclick="fStp()">Stamp<span id="dStpBurst" class="dot"></span></button>
     <button type="button" class="green mini-btn" onclick="closeBurstCam()">✓ Xong (Xem lại)</button>
   </div>
-    <span id="bCounter" style="background:rgba(0,0,0,.7);padding:6px 12px;border-radius:14px;font-size:13px;font-weight:700;color:#ffcc00">Đã chụp: 0 ảnh</span>
-    <button type="button" class="green" onclick="closeBurstCam()">✓ Xong & Kiểm tra ảnh</button>
-  </div>
-  <div class="burst-bot">
+  <div class="burst-bot" style="padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))">
     <div class="burst-zoom" id="bZoomBar">
       <button type="button" class="bz-btn" onclick="setBurstZoom(0.5,this)">0.5x</button>
       <button type="button" class="bz-btn active" onclick="setBurstZoom(1,this)">1x</button>
@@ -125,12 +123,13 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
       <button type="button" class="bz-btn" onclick="setBurstZoom(5,this)">5x</button>
     </div>
     <div class="burst-controls">
-      <button type="button" style="background:rgba(44,44,46,.85)" onclick="flipBurstCam()">🔄 Đổi Cam</button>
+      <button type="button" style="background:rgba(44,44,46,.88)" onclick="flipBurstCam()">🔄 Đổi Cam</button>
       <button type="button" class="shutter" onclick="burstSnap()"><div class="shutter-in"></div></button>
       <button type="button" class="blue" onclick="closeBurstCam()">Xem lại ➔</button>
     </div>
   </div>
 </div>
+
 
 <div class="top-hud">
   <div class="pill-bar">
