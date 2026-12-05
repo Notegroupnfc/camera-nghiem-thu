@@ -483,7 +483,7 @@ async function syncOfflineQueue() {
   if (!jobs || jobs.length === 0) return;
 
   if (!navigator.onLine) {
-    m("📴 Mất mạng: Còn " + jobs.length + " ảnh chưa up, tự chạy khi có sóng...");
+    m("📴 Mất mạng: " + jobs.length);
     return;
   }
 
@@ -492,36 +492,35 @@ async function syncOfflineQueue() {
     while (true) {
       var currentJobs = await getAllOfflineJobs();
       if (!currentJobs || currentJobs.length === 0) {
-        m("✓ Đã hoàn thành! Đếm lùi: 0 ảnh");
-        setTimeout(function() { m(""); }, 2000);
+        m("0");
+        setTimeout(function() { m(""); }, 1200);
         break;
       }
 
       if (!navigator.onLine) {
-        m("📴 Mất mạng: Giữ lại " + currentJobs.length + " ảnh chưa up...");
+        m("📴 Mất mạng: " + currentJobs.length);
         break;
       }
 
       var job = currentJobs[0];
       var remaining = currentJobs.length;
-      m("☁️ Đang up Drive — Còn lại: " + remaining + " ảnh...");
+      m(String(remaining));
 
-      // 1. Kiểm tra nhanh xem ảnh này đã nằm trên Drive chưa
       var existsBefore = await checkDriveHasFile(job.payload.folderId, job.payload.fileName, 1);
       if (existsBefore) {
         c.img = job.folderUrl;
         await deleteOfflineJob(job.id);
+        var leftFast = remaining - 1;
+        m(String(leftFast));
         continue;
       }
 
-      // 2. Gửi ảnh gốc lên Drive (giới hạn tối đa 20s để không bao giờ bị treo đứng)
       await fetchWithTimeout(API, {
         method: "POST",
         mode: "no-cors",
         body: JSON.stringify(job.payload)
       }, 20000);
 
-      // 3. Chờ Google Drive ghi xong file (kiểm tra tối đa 5 lần)
       await new Promise(function(res) { setTimeout(res, 1200); });
       var confirmed = await checkDriveHasFile(job.payload.folderId, job.payload.fileName, 5);
 
@@ -529,26 +528,20 @@ async function syncOfflineQueue() {
         c.img = job.folderUrl;
         await deleteOfflineJob(job.id);
         var left = remaining - 1;
-        if (left > 0) {
-          m("☁️ Đã xong 1 tấm — Còn lại: " + left + " ảnh...");
-        }
+        m(String(left));
       } else {
-        m("📴 Sóng yếu: Giữ lại " + remaining + " ảnh chưa up (Chạm để xóa tạm)");
+        m("📴 Mất mạng: " + remaining);
         break;
       }
     }
   } catch (err) {
     var remErr = await getAllOfflineJobs();
-    if (remErr.length > 0) {
-      m("📴 Gián đoạn mạng: Giữ lại " + remErr.length + " ảnh chưa up...");
-    }
+    if (remErr.length > 0) m("📴 Mất mạng: " + remErr.length);
   } finally {
     isUploading = false;
   }
 }
 
-window.addEventListener("online", function() { syncOfflineQueue(); });
-setInterval(function() { if (navigator.onLine && !isUploading) syncOfflineQueue(); }, 8000);
 
 
 function detectUltraWideLens() {
