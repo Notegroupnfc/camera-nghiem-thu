@@ -96,13 +96,175 @@ button:active{opacity:.75}
 .panel{position:fixed;bottom:0;left:0;right:0;background:#1c1c1e;padding:16px 16px max(24px,env(safe-area-inset-bottom));border-top-left-radius:20px;border-top-right-radius:20px;border-top:1px solid #444;z-index:60;display:none;max-height:85dvh;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,.8)}
 .panel.open{display:block}
 .tabs{display:flex;gap:3px;margin-bottom:12px;background:#2c2c2e;padding:4px;border-radius:10px;overflow-x:auto}
+.tab{flex:1;padding:8px 4px;font-size:11px;background:transparent;border-radius:8px;white-space:nowrap}
+.tab.active{background:#007aff}
+.pane{display:none;flex-direction:column;gap:12px}
+.pane.active{display:flex}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #333;font-size:14px}
+textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:10px;border-radius:10px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="msg"></div>
+<canvas id="cv" style="display:none"></canvas>
+<input type="file" id="ncam" accept="image/*" capture="environment" style="display:none" onchange="onFiles(this)">
+<input type="file" id="ngal" accept="image/*" multiple style="display:none" onchange="onFiles(this)">
+
+<div class="cam-stage">
+  <div id="box" class="box">
+    <img id="pImg" alt="Ảnh xem trước">
+    <div class="grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+    <div id="wmBox" class="wm pos-br"></div>
+  </div>
+</div>
+
+<div id="burstOverlay" class="burst-overlay">
+  <div class="burst-top">
+    <span id="bCounter" style="background:rgba(44,44,46,.9);padding:5px 10px;border-radius:12px;font-size:12px;font-weight:700;color:#ffcc00">Đã chụp: 0 ảnh</span>
+    <button type="button" class="mini-btn" style="background:rgba(44,44,46,.9);border:1px solid rgba(255,255,255,.25)" onclick="fStp()">Stamp<span id="dStpBurst" class="dot"></span></button>
+    <button type="button" class="green mini-btn" onclick="closeBurstCam()">✓ Xong (Xem lại)</button>
+  </div>
+  <div class="burst-stage" id="burstStage">
+    <div class="burst-frame" id="burstFrame">
+      <video id="bVid" autoplay playsinline webkit-playsinline muted></video>
+      <div class="burst-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+      <div class="burst-center-mark"></div>
+      <div id="bWmPreview" class="wm pos-br" style="bottom:8px;right:8px"></div>
+    </div>
+  </div>
+  <div id="bFlash" class="burst-flash"></div>
+  <div class="burst-bot">
+    <div class="burst-zoom" id="bZoomBar">
+      <button type="button" class="bz-btn" onclick="setBurstZoom(0.5,this)">0.5x</button>
+      <button type="button" class="bz-btn active" onclick="setBurstZoom(1,this)">1x</button>
+      <button type="button" class="bz-btn" onclick="setBurstZoom(2,this)">2x</button>
+      <button type="button" class="bz-btn" onclick="setBurstZoom(3,this)">3x</button>
+      <button type="button" class="bz-btn" onclick="setBurstZoom(5,this)">5x</button>
+    </div>
+    <div class="burst-controls">
+      <button type="button" class="mini-btn" style="background:rgba(44,44,46,.88)" onclick="flipBurstCam()">🔄 Đổi Cam</button>
+      <button type="button" class="shutter" onclick="burstSnap()"><div class="shutter-in"></div></button>
+      <button type="button" class="blue mini-btn" onclick="closeBurstCam()">Xem lại ➔</button>
+    </div>
+  </div>
+</div>
+
+<div class="top-hud">
+  <div class="pill-bar">
+    <div class="folder-pill" onclick="toggleDrawer()"><span id="lbl">⚠️ Chạm chọn Folder ▾</span></div>
+    <button type="button" class="blue mini-btn" id="bRat" onclick="fRat()">4:3</button>
+    <button type="button" class="mini-btn" onclick="fStp()">Stamp<span id="dStp" class="dot"></span></button>
+  </div>
+  <div class="folder-drawer" id="folderDrawer">
+    <div class="row-bar">
+      <select id="selLv1" onchange="pickLv1()"><option value="">1. Chọn Khách Hàng...</option></select>
+      <select id="selLv2" onchange="pickLv2()" style="display:none"><option value="">2. Chọn Lên QC / Hạ QC...</option></select>
+    </div>
+    <div class="row-bar" id="rowLv3" style="display:none">
+      <input type="text" id="txtFilter" placeholder="Gõ số (VD: 1, 3)..." oninput="filterLv3()" style="max-width:38%">
+      <select id="selLv3" onchange="pickLv3()"><option value="">3. Chọn Điểm Chụp...</option></select>
+    </div>
+    <div class="row-bar">
+      <input type="text" id="txt" placeholder="Hoặc nhập tên tạo Folder mới...">
+      <button type="button" class="blue" onclick="mkFolder()">+ Tạo</button>
+      <button type="button" style="background:#48484a" onclick="toggleDrawer()">Thu gọn ▲</button>
+    </div>
+  </div>
+</div>
+
+<div id="reviewBar" class="review-bar">
+  <div id="reviewStrip" class="review-strip"></div>
+  <div style="display:flex;gap:6px">
+    <button type="button" class="orange" style="flex:1;font-size:12px" onclick="openBurstCam()">⚡ Chụp thêm</button>
+    <button type="button" id="btnConfirmUpload" class="green" style="flex:2;font-size:13px" onclick="confirmUploadAll()">✓ Sử dụng ảnh & Lưu Drive (0)</button>
+  </div>
+</div>
+
+<div class="bottom-hud">
+  <div class="quick-links">
+    <button type="button" class="link-chip" style="color:#ff9f0a" onclick="openBurstCam()">⚡ Chụp liên tục</button>
+    <button type="button" class="link-chip" style="color:#ffcc00" onclick="pickGal()">🖼️ Chọn nhiều ảnh</button>
+    <button type="button" class="link-chip" style="color:#32ade6" onclick="lCam()">📷 Link Chụp</button>
+    <button type="button" class="link-chip" style="color:#34c759" onclick="lDrv()">📂 Link Drive</button>
+  </div>
+  <div class="controls-row">
+    <div class="thumb" id="thb" onclick="oImg()"><span>Ảnh<br>đã lưu</span><span id="cntBadge" class="badge">0</span></div>
+    <button type="button" class="shutter" onclick="snap()"><div class="shutter-in">📷</div></button>
+    <button type="button" class="gear-btn" onclick="tPan()"><span style="font-size:16px">⚙️</span><span>Cài đặt</span></button>
+  </div>
+</div>
+
+<div id="pan" class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span style="font-weight:700;font-size:15px">Cài đặt & Phân quyền</span>
+    <button type="button" class="blue mini-btn" onclick="tPan()">Xong ✓</button>
+  </div>
+  <div class="tabs">
+    <button type="button" class="tab" onclick="tab(0,this)">Vị trí</button>
+    <button type="button" class="tab" onclick="tab(1,this)">Nội dung</button>
+    <button type="button" class="tab" onclick="tab(2,this)">Cỡ chữ</button>
+    <button type="button" class="tab active" onclick="tab(3,this)">Địa chỉ</button>
+    <button type="button" class="tab" onclick="tab(4,this)">Độ mờ</button>
+    <button type="button" class="tab" onclick="tab(5,this);loadPerms()">Phân quyền</button>
+  </div>
+  <div class="pane" id="p0">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button type="button" onclick="sPos('pos-tl')">↖ Trên Trái</button>
+      <button type="button" onclick="sPos('pos-tr')">↗ Trên Phải</button>
+      <button type="button" onclick="sPos('pos-bl')">↙ Dưới Trái</button>
+      <button type="button" onclick="sPos('pos-br')">↘ Dưới Phải</button>
+    </div>
+  </div>
+  <div class="pane" id="p1">
+    <div class="row"><span>Ngày & Giờ</span><input type="checkbox" id="cD" checked onchange="drawWM()"></div>
+    <div class="row"><span>Tọa độ GPS</span><input type="checkbox" id="cG" onchange="drawWM()"></div>
+    <div class="row"><span>Địa chỉ / Tên tòa nhà</span><input type="checkbox" id="cN" checked onchange="drawWM()"></div>
+    <div class="row"><span>Tự tải file về Safari (Hỏi xác nhận)</span><input type="checkbox" id="cSaveLocal"></div>
+  </div>
+  <div class="pane" id="p2">
+    <label style="font-size:13px">Cỡ chữ: <span id="vS">14</span>px</label>
+    <input type="range" id="rS" min="10" max="26" value="14" oninput="drawWM()">
+    <select id="sC" onchange="drawWM()">
+      <option value="#ffffff">Chữ Trắng</option>
+      <option value="#ffcc00">Chữ Vàng</option>
+      <option value="#00ffcc">Chữ Xanh Ngọc</option>
+    </select>
+  </div>
+  <div class="pane active" id="p3">
+    <div style="display:flex;gap:6px">
+      <button type="button" id="btnAutoGPS" class="blue" style="flex:1;font-size:12px" onclick="switchAutoGPS()">📍 1. Lấy vị trí GPS</button>
+      <button type="button" id="btnManualAdd" style="flex:1;font-size:12px;background:#3a3a3c" onclick="switchManualAdd()">✍️ 2. Add thủ công</button>
+    </div>
+    <select id="nearbyList" onchange="pickNearbyAddr()" style="display:none;background:#1c1c1e;border:1px solid #007aff;color:#32ade6;font-size:13px">
+      <option value="">-- Chọn tên tòa nhà hoặc địa chỉ lân cận --</option>
+    </select>
+    <textarea id="tN" rows="3" oninput="onAddrTyping()" placeholder="Bấm '1. Lấy vị trí GPS' hoặc nhập thủ công..."></textarea>
+    <div id="addrModeHint" style="font-size:11px;color:#34c759"></div>
+  </div>
+  <div class="pane" id="p4">
+    <label style="font-size:13px">Độ rõ nét: <span id="vO">100</span>%</label>
+    <input type="range" id="rO" min="30" max="100" value="100" oninput="drawWM()">
+  </div>
+  <div class="pane" id="p5">
+    <div id="permFolderTitle" style="font-size:12px;color:#ffcc00;font-weight:700">⚠️ Chưa chọn Folder để phân quyền</div>
+    <div style="display:flex;gap:6px">
+      <input type="email" id="inpPermEmail" placeholder="Nhập Gmail thợ hoặc khách..." style="flex:2;font-size:13px">
+      <select id="selPermRole" style="flex:1;font-size:12px;padding:8px">
+        <option value="editor">Thợ chụp (Sửa)</option>
+        <option value="viewer">Khách (Xem)</option>
+      </select>
+    </div>
+    <button type="button" class="green" onclick="addPermEmail()">+ Cấp quyền Email này</button>
+    <div id="permList" style="display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;margin-top:4px"></div>
+  </div>
+</div>
+
 <script>
 var API = "https://script.google.com/macros/s/AKfycbx4iIjeCWNeguaCPmdSli3a__9fKDf1iiGdvM3WiOdLktVZEtAlvjL34Q997x3raT8E/exec";
-var c = { id: "", nm: "", url: "", curParent: "", lv3List: [], img: "", r: false, s: true, p: "pos-br", g: "GPS: Đang định vị..." };
+var c = { id: "", nm: "", url: "", curParent: "", lv3List: new Array(), img: "", r: false, s: true, p: "pos-br", g: "GPS: Đang định vị..." };
 var isManualMode = false, lastLat = 0, lastLon = 0;
-var stagedPhotos = [], isUploading = false, totalSaved = 0, isSnapping = false;
+var stagedPhotos = new Array(), isUploading = false, totalSaved = 0, isSnapping = false;
 var burstStream = null, burstFront = false, burstZoom = 1, ultraWideId = null;
-
 function m(t) { var b = document.getElementById("msg"); if (!t) { b.style.display = "none"; return; } b.innerText = t; b.style.display = "block"; }
 function toggleDrawer(forceState) { var d = document.getElementById("folderDrawer"); if (typeof forceState === "boolean") d.classList.toggle("collapsed", !forceState); else d.classList.toggle("collapsed"); }
 function drawWM() {
@@ -110,7 +272,7 @@ function drawWM() {
   var sz = rS ? rS.value : 14, cl = sC ? sC.value : "#ffffff", op = rO ? rO.value : 100;
   if (document.getElementById("vS")) document.getElementById("vS").innerText = sz;
   if (document.getElementById("vO")) document.getElementById("vO").innerText = op;
-  var a = [];
+  var a = new Array();
   if (document.getElementById("cD").checked) {
     var d = new Date(), p = function(n) { return n < 10 ? "0" + n : n; };
     a.push(p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()));
@@ -129,7 +291,7 @@ function loadLv1() {
   var s = document.getElementById("selLv1"); s.innerHTML = '<option value="">Đang tải Khách Hàng...</option>';
   fetch(API + "?action=listFolders").then(function(r) { return r.json(); }).then(function(ar) {
     s.innerHTML = '<option value="">1. Chọn Khách Hàng...</option>';
-    (ar || []).forEach(function(f) { var o = document.createElement("option"); o.value = f.id; o.text = f.name; o.setAttribute("data-u", f.url); s.appendChild(o); });
+    (ar || new Array()).forEach(function(f) { var o = document.createElement("option"); o.value = f.id; o.text = f.name; o.setAttribute("data-u", f.url); s.appendChild(o); });
   }).catch(function() { s.innerHTML = '<option value="">1. Chọn Khách Hàng (Offline)</option>'; });
 }
 function pickLv1() {
@@ -139,7 +301,7 @@ function pickLv1() {
   s2.style.display = "block"; s2.innerHTML = '<option value="">Đang tải...</option>';
   fetch(API + "?action=listFolders&parentId=" + o.value).then(function(r) { return r.json(); }).then(function(ar) {
     s2.innerHTML = '<option value="">2. Chọn Lên QC / Hạ QC...</option>';
-    (ar || []).forEach(function(f) { var opt = document.createElement("option"); opt.value = f.id; opt.text = f.name; opt.setAttribute("data-u", f.url); s2.appendChild(opt); });
+    (ar || new Array()).forEach(function(f) { var opt = document.createElement("option"); opt.value = f.id; opt.text = f.name; opt.setAttribute("data-u", f.url); s2.appendChild(opt); });
   });
 }
 function pickLv2() {
@@ -148,7 +310,7 @@ function pickLv2() {
   c.curParent = o.value; setF(o.value, o.text, o.getAttribute("data-u"));
   r3.style.display = "flex"; document.getElementById("txtFilter").value = "";
   var s3 = document.getElementById("selLv3"); s3.innerHTML = '<option value="">Đang tải điểm chụp...</option>';
-  fetch(API + "?action=listFolders&parentId=" + o.value).then(function(r) { return r.json(); }).then(function(ar) { c.lv3List = (ar || []).reverse(); renderLv3Options(c.lv3List); });
+  fetch(API + "?action=listFolders&parentId=" + o.value).then(function(r) { return r.json(); }).then(function(ar) { c.lv3List = (ar || new Array()).reverse(); renderLv3Options(c.lv3List); });
 }
 function renderLv3Options(list) {
   var s3 = document.getElementById("selLv3"); s3.innerHTML = '<option value="">3. Chọn Điểm Chụp (' + list.length + ')...</option>';
@@ -160,7 +322,7 @@ function filterLv3() {
   var isNum = /^\d+$/.test(q);
   var filtered = c.lv3List.filter(function(f) {
     var name = f.name.trim().toLowerCase();
-    if (isNum) { var match = name.match(/^0*(\d+)[\.\s\-_]/); return match && match[1] === String(parseInt(q, 10)); }
+    if (isNum) { var match = name.match(/^0*(\d+)[\.\s\-_]/); return match && match.item(1) === String(parseInt(q, 10)); }
     return name.indexOf(q) > -1;
   });
   renderLv3Options(filtered);
@@ -216,10 +378,10 @@ function saveJobToOfflineDB(job) {
 }
 function getAllOfflineJobs() {
   return dbPromise.then(function(db) {
-    if (!db) return [];
+    if (!db) return new Array();
     return new Promise(function(res) {
       var tx = db.transaction("queue", "readonly"), req = tx.objectStore("queue").getAll();
-      req.onsuccess = function() { res(req.result || []); }; req.onerror = function() { res([]); };
+      req.onsuccess = function() { res(req.result || new Array()); }; req.onerror = function() { res(new Array()); };
     });
   });
 }
@@ -242,8 +404,8 @@ function syncOfflineQueue() {
   }
   getAllOfflineJobs().then(function(jobs) {
     if (!jobs || jobs.length === 0) return;
-    isUploading = true; var job = jobs[0];
-    m("☁️ Đang đẩy Drive (" + jobs.length + " ảnh trong hàng đợi)...");
+    isUploading = true; var job = jobs.shift();
+    m("☁️ Đang đẩy Drive (" + (jobs.length + 1) + " ảnh trong hàng đợi)...");
     fetch(API, { method: "POST", mode: "no-cors", body: JSON.stringify(job.payload) })
       .then(function() { c.img = job.folderUrl; return deleteOfflineJob(job.id); })
       .then(function() {
@@ -253,7 +415,7 @@ function syncOfflineQueue() {
           else { m("✓ Đã đồng bộ xong toàn bộ ảnh lên Drive!"); setTimeout(function() { m(""); }, 2500); }
         });
       })
-      .catch(function() { isUploading = false; m("📴 Sóng yếu: Đã giữ " + jobs.length + " ảnh trong máy, tự thử lại..."); });
+      .catch(function() { isUploading = false; m("📴 Sóng yếu: Đã giữ ảnh trong máy, tự thử lại..."); });
   });
 }
 window.addEventListener("online", function() { syncOfflineQueue(); });
@@ -265,7 +427,6 @@ function detectUltraWideLens() {
     devs.forEach(function(d) { if (d.kind === "videoinput" && /ultra\s*wide|0\.5/i.test(d.label)) ultraWideId = d.deviceId; });
   }).catch(function() {});
 }
-
 function resizeBurstFrame() {
   var st = document.getElementById("burstStage"), fr = document.getElementById("burstFrame");
   if (!st || !fr) return;
@@ -315,7 +476,7 @@ function setBurstZoom(z, btn) {
     else {
       alert("iOS khóa ống kính góc rộng 0.5x trên chế độ web này. Để chụp 0.5x, hãy chụp bằng app Camera gốc iPhone rồi bấm '🖼️ Chọn nhiều ảnh' nhé!");
       burstZoom = 1;
-      document.querySelectorAll("#bZoomBar .bz-btn")[1].classList.add("active");
+      document.querySelectorAll("#bZoomBar .bz-btn").item(1).classList.add("active");
       if (btn) btn.classList.remove("active");
     }
     return;
@@ -362,7 +523,7 @@ function renderReviewTray() {
   });
   previewStaged(stagedPhotos.length - 1);
 }
-function previewStaged(idx) { if (!stagedPhotos[idx]) return; var pi = document.getElementById("pImg"); pi.src = stagedPhotos[idx]; pi.style.display = "block"; }
+function previewStaged(idx) { var du = stagedPhotos.slice(idx, idx + 1).pop(); if (!du) return; var pi = document.getElementById("pImg"); pi.src = du; pi.style.display = "block"; }
 function removeStaged(idx) { stagedPhotos.splice(idx, 1); renderReviewTray(); }
 
 function confirmUploadAll() {
@@ -370,7 +531,7 @@ function confirmUploadAll() {
   if (stagedPhotos.length === 0) return;
   var list = stagedPhotos.slice();
   var shouldSaveLocal = document.getElementById("cSaveLocal") ? document.getElementById("cSaveLocal").checked : false;
-  stagedPhotos = [];
+  stagedPhotos = new Array();
   renderReviewTray();
 
   var chain = Promise.resolve();
@@ -414,7 +575,7 @@ function snap() { if (!c.id) { toggleDrawer(true); return alert("Vui lòng chọ
 function pickGal() { if (!c.id) { toggleDrawer(true); return alert("Vui lòng chọn Folder chụp trước!"); } document.getElementById("ngal").click(); }
 
 function onFiles(inp) {
-  var files = Array.prototype.slice.call(inp.files || []);
+  var files = Array.prototype.slice.call(inp.files || new Array());
   if (!files.length) return;
   m("Đang đóng dấu " + files.length + " ảnh...");
   var idx = 0;
@@ -426,12 +587,12 @@ function onFiles(inp) {
       im.onload = function() { stageImage(im, im.width, im.height, function() { idx++; nextFile(); }, 1); };
       im.src = e.target.result;
     };
-    rd.readAsDataURL(files[idx]);
+    rd.readAsDataURL(files.slice(idx, idx + 1).pop());
   }
   nextFile();
 }
 
-function lCam() { if (!c.id) return alert("Chọn thư mục trước!"); prompt("Gửi LINK MỞ THẲNG CAMERA này cho thợ đi chụp:", location.href.split("?")[0] + "?folderId=" + c.id); }
+function lCam() { if (!c.id) return alert("Chọn thư mục trước!"); prompt("Gửi LINK MỞ THẲNG CAMERA này cho thợ đi chụp:", location.href.split("?").shift() + "?folderId=" + c.id); }
 function lDrv() { if (!c.url) return alert("Chọn thư mục trước!"); prompt("Gửi LINK GOOGLE DRIVE này cho khách hàng nghiệm thu:", c.url); }
 function oImg() { if (c.img) window.open(c.img, "_blank"); }
 function tPan() { var pan = document.getElementById("pan"), isOpen = pan.classList.toggle("open"); if (!isOpen && c.id) toggleDrawer(false); }
@@ -452,10 +613,13 @@ function reverseGeocodeVN(lat, lon, silent) {
   fetch(API + "?action=getAddress&lat=" + lat + "&lon=" + lon).then(function(r) { return r.json(); }).then(function(res) {
     if (!silent) m(""); if (isManualMode) return; var sel = document.getElementById("nearbyList");
     if (res && res.success && res.addresses && res.addresses.length > 0) {
-      document.getElementById("tN").value = formatVNAddress(res.addresses[0]); drawWM(); sel.style.display = "block";
+      document.getElementById("tN").value = formatVNAddress(res.addresses.slice(0, 1).pop()); drawWM(); sel.style.display = "block";
       sel.innerHTML = '<option value="">📍 Vị trí hiện tại & ' + (res.addresses.length - 1) + ' điểm lân cận...</option>';
       res.addresses.forEach(function(addr, idx) {
-        var opt = document.createElement("option"); opt.value = addr; opt.text = (idx === 0 ? "★ Hiện tại: " : "• Lân cận: ") + addr.replace(/, Việt Nam$/i, ""); sel.appendChild(opt);
+        var opt = document.createElement("option");
+        opt.value = addr;
+        opt.text = (idx === 0 ? "★ Hiện tại: " : "• Lân cận: ") + addr.replace(/, Việt Nam$/i, "");
+        sel.appendChild(opt);
       });
     }
   }).catch(function() { if (!silent) m(""); });
@@ -505,8 +669,10 @@ function loadPerms() {
   fetch(API + "?action=getPermissions&folderId=" + c.id).then(function(r) { return r.json(); }).then(function(res) {
     if (!res || !res.success) { listEl.innerHTML = '<div style="font-size:12px;color:#ff3b30">Chưa cập nhật Deploy Apps Script!</div>'; return; }
     var html = "";
-    if (res.owner) html += '<div style="display:flex;justify-content:space-between;align-items:center;background:#2c2c2e;padding:8px 10px;border-radius:8px;font-size:12px"><span>👑 ' + res.owner + '</span><span style="color:#ffcc00;font-weight:700">Chủ sở hữu</span></div>';
-    (res.users || []).forEach(function(u) {
+    if (res.owner) {
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;background:#2c2c2e;padding:8px 10px;border-radius:8px;font-size:12px"><span>👑 ' + res.owner + '</span><span style="color:#ffcc00;font-weight:700">Chủ sở hữu</span></div>';
+    }
+    (res.users || new Array()).forEach(function(u) {
       var roleLabel = u.role === "Editor" ? '<span style="color:#34c759">Thợ (Sửa)</span>' : '<span style="color:#32ade6">Khách (Xem)</span>';
       html += '<div style="display:flex;justify-content:space-between;align-items:center;background:#2c2c2e;padding:8px 10px;border-radius:8px;font-size:12px"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%">' + u.email + '<br>' + roleLabel + '</div><button type="button" style="background:#ff3b30;padding:4px 8px;font-size:11px" onclick="removePermEmail(\'' + u.email + '\')">Xóa</button></div>';
     });
@@ -544,3 +710,4 @@ if (pid) {
 </script>
 </body>
 </html>
+
