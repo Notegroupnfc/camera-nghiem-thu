@@ -186,7 +186,20 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 <div class="bottom-hud">
   <div class="quick-links">
     <button type="button" class="link-chip" style="color:#ff9f0a" onclick="openBurstCam()">⚡ Chụp liên tục</button>
-    <button type="button" class="link-chip" style="color:#ffcc00" onclick="pickGal()">🖼️ Chọn nhiều ảnh</button>
+    <button type="button" class="link-chip" style="color:#ffcc00;display:inline-flex;align-items:center;gap:6px" onclick="pickGal()">
+  <svg width="18" height="18" viewBox="0 0 24 24" style="background:#fff;border-radius:4px;padding:1.5px;flex-shrink:0">
+    <rect x="10.2" y="1.5" width="3.6" height="7.5" rx="1.8" fill="#FF9500"/>
+    <rect x="10.2" y="1.5" width="3.6" height="7.5" rx="1.8" fill="#FFCC00" transform="rotate(45 12 12)"/>
+    <rect x="10.2" y="1.5" width="3.6" height="7.5" rx="1.8" fill="#8CE000" transform="rotate(90 12 12)"/>
+    <rect x="10.2" y="1.5" width="3.6" height="7.5" rx="1.8" fill="#34C759" transform="rotate(135 12 12)"/>
+    <rect x="10.2" y="1.5" width="3.6" height="7.5" rx="1.8" fill="#007AFF" transform="rotate(180 12 12)"/>
+    <rect x="10.2" y="1.5" width="3.6" height="7.5" rx="1.8" fill="#AF52DE" transform="rotate(225 12 12)"/>
+    <rect x="10.2" y="1.5" width="3.6" height="7.5" rx="1.8" fill="#FF2D55" transform="rotate(270 12 12)"/>
+    <rect x="10.2" y="1.5" width="3.6" height="7.5" rx="1.8" fill="#FF3B30" transform="rotate(315 12 12)"/>
+  </svg>
+  <span>Chọn nhiều ảnh</span>
+</button>
+
   </div>
   <div class="controls-row">
     <button type="button" class="gear-btn" style="width:56px;height:56px" onclick="tPan()"><span style="font-size:16px">⚙️</span><span>Cài đặt</span></button>
