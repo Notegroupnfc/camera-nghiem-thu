@@ -412,38 +412,50 @@ function syncOfflineQueue() {
     if (!jobs || jobs.length === 0) return;
 
     if (!navigator.onLine) {
-      m("📴 Mất mạng: Đang lưu tạm " + jobs.length + " ảnh chưa up, tự up tiếp khi có sóng!");
+      m("📴 Mất mạng: Còn " + jobs.length + " ảnh chưa up, tự đẩy tiếp khi có sóng!");
       return;
     }
 
     isUploading = true;
     var job = jobs.shift();
-    var remainingCount = jobs.length + 1;
-    m("☁️ Đang up Drive (" + remainingCount + " ảnh chưa up)...");
+    var remainingBefore = jobs.length + 1;
+    m("☁️ Đang up Drive (Còn " + remainingBefore + " ảnh chưa up)...");
 
-    fetch(API, { method: "POST", mode: "no-cors", body: JSON.stringify(job.payload) })
-      .then(function() {
-        c.img = job.folderUrl;
-        // Up xong tấm nào xóa ngay tấm đó khỏi bộ nhớ tạm, chỉ giữ lại tấm chưa up
-        return deleteOfflineJob(job.id);
-      })
-      .then(function() {
-        isUploading = false;
-        getAllOfflineJobs().then(function(rem) {
-          if (rem.length > 0) {
-            syncOfflineQueue();
-          } else {
-            m("✓ Đã hoàn thành đồng bộ toàn bộ ảnh lên Drive!");
-            setTimeout(function() { if (!isUploading) m(""); }, 3500);
-          }
-        });
+    fetch(API, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(job.payload)
+    })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.success) {
+          c.img = job.folderUrl;
+          // Chỉ xóa khỏi bộ nhớ tạm khi Google Drive thực sự xác nhận đã nhận ảnh
+          return deleteOfflineJob(job.id).then(function() {
+            isUploading = false;
+            return getAllOfflineJobs().then(function(rem) {
+              if (rem.length > 0) {
+                syncOfflineQueue();
+              } else {
+                m("✓ Đã hoàn thành đồng bộ toàn bộ ảnh lên Drive!");
+                setTimeout(function() { if (!isUploading) m(""); }, 3500);
+              }
+            });
+          });
+        } else {
+          throw new Error("Server chưa xác nhận");
+        }
       })
       .catch(function() {
         isUploading = false;
-        m("📴 Sóng yếu: Đã giữ tạm " + remainingCount + " ảnh chưa up, tự tiếp tục khi có mạng...");
+        getAllOfflineJobs().then(function(rem) {
+          m("📴 Mất mạng/Sóng yếu: Giữ lại " + rem.length + " ảnh chưa up, tự chạy tiếp khi có mạng...");
+        });
       });
   });
 }
+
 
 window.addEventListener("online", function() { syncOfflineQueue(); });
 setInterval(function() { if (navigator.onLine && !isUploading) syncOfflineQueue(); }, 10000);
