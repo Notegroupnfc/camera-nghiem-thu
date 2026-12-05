@@ -182,26 +182,25 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 </div>
 
 
+<div id="thb" style="display:none"><span id="cntBadge"></span></div>
 <div class="bottom-hud">
   <div class="quick-links">
     <button type="button" class="link-chip" style="color:#ff9f0a" onclick="openBurstCam()">⚡ Chụp liên tục</button>
     <button type="button" class="link-chip" style="color:#ffcc00" onclick="pickGal()">🖼️ Chọn nhiều ảnh</button>
-    <button type="button" class="link-chip" style="color:#fff" onclick="tPan()">⚙️ Cài đặt</button>
   </div>
   <div class="controls-row">
-    <button type="button" class="gear-btn" style="width:56px;height:56px;color:#32ade6" onclick="lCam()"><span style="font-size:16px">📷</span><span>Link Chụp</span></button>
+    <button type="button" class="gear-btn" style="width:56px;height:56px" onclick="tPan()"><span style="font-size:16px">⚙️</span><span>Cài đặt</span></button>
     <button type="button" class="shutter" onclick="snap()"><div class="shutter-in">📷</div></button>
     <button type="button" class="gear-btn" style="width:56px;height:56px;color:#34c759" onclick="lDrv()"><span style="font-size:16px">📂</span><span>Link Drive</span></button>
   </div>
 </div>
 
-
-
-<div id="pan" class="panel">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-    <span style="font-weight:700;font-size:15px">Cài đặt & Phân quyền</span>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px">
+    <span style="font-weight:700;font-size:15px;flex:1">Cài đặt & Phân quyền</span>
+    <button type="button" class="mini-btn" style="background:#2c2c2e;color:#32ade6;border:1px solid #32ade6" onclick="lCam()">📷 Link Chụp</button>
     <button type="button" class="blue mini-btn" onclick="tPan()">Xong ✓</button>
   </div>
+
   <div class="tabs">
     <button type="button" class="tab" onclick="tab(0,this)">Vị trí</button>
     <button type="button" class="tab" onclick="tab(1,this)">Nội dung</button>
