@@ -177,9 +177,10 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
   <div id="reviewStrip" class="review-strip"></div>
   <div style="display:flex;gap:6px">
     <button type="button" class="orange" style="flex:1;font-size:12px" onclick="openBurstCam()">⚡ Chụp thêm</button>
-    <button type="button" id="btnConfirmUpload" class="green" style="flex:2;font-size:13px" onclick="confirmUploadAll()">✓ Sử dụng ảnh & Lưu Drive (0)</button>
+    <button type="button" id="btnConfirmUpload" class="green" style="flex:2;font-size:13px" onclick="confirmUploadAll()">✓ Lưu Drive (0)</button>
   </div>
 </div>
+
 
 <div class="bottom-hud">
   <div class="quick-links">
@@ -655,7 +656,7 @@ function renderReviewTray() {
   var bar = document.getElementById("reviewBar"), strip = document.getElementById("reviewStrip"), btn = document.getElementById("btnConfirmUpload");
   if (stagedPhotos.length === 0) { bar.style.display = "none"; return; }
   bar.style.display = "flex";
-  btn.innerText = "✓ Sử dụng ảnh & Lưu Drive (" + stagedPhotos.length + ")";
+  btn.innerText = "✓ Lưu Drive (" + stagedPhotos.length + ")";
   strip.innerHTML = "";
   stagedPhotos.forEach(function(du, idx) {
     var div = document.createElement("div"); div.className = "rev-item";
