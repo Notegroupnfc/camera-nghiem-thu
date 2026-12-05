@@ -455,78 +455,101 @@ function checkDriveHasFile(folderId, fileName, retries) {
     });
 }
 
-function syncOfflineQueue() {
-  if (isUploading) return;
-  getAllOfflineJobs().then(function(jobs) {
-    if (!jobs || jobs.length === 0) return;
-
-    if (!navigator.onLine) {
-      m("📴 Mất mạng: Giữ lại " + jobs.length + " ảnh chưa up, tự chạy tiếp khi có mạng...");
-      return;
-    }
-
-    isUploading = true;
-    var job = jobs.shift();
-    var remainingBefore = jobs.length + 1;
-
-    // 1. Kiểm tra trước xem ảnh này đã lên Drive rồi chưa (xả ngay những ảnh đã up ở lần trước)
-    checkDriveHasFile(job.payload.folderId, job.payload.fileName, 1)
-      .then(function(alreadyOnDrive) {
-        if (alreadyOnDrive) {
-          c.img = job.folderUrl;
-          return deleteOfflineJob(job.id).then(function() {
-            isUploading = false;
-            return getAllOfflineJobs().then(function(rem) {
-              if (rem.length > 0) syncOfflineQueue();
-              else {
-                m("✓ Đã hoàn thành đồng bộ toàn bộ ảnh lên Drive!");
-                setTimeout(function() { if (!isUploading) m(""); }, 3500);
-              }
-            });
-          });
-        }
-
-        // 2. Nếu chưa có trên Drive -> Gửi POST (no-cors) và chờ Drive xác nhận có file
-        m("☁️ Đang up ảnh gốc lên Drive (Còn " + remainingBefore + " ảnh chưa up)...");
-        return fetch(API, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify(job.payload)
-        })
-          .then(function() { return new Promise(function(res) { setTimeout(res, 1500); }); })
-          .then(function() { return checkDriveHasFile(job.payload.folderId, job.payload.fileName, 4); })
-          .then(function(confirmed) {
-            if (confirmed) {
-              c.img = job.folderUrl;
-              return deleteOfflineJob(job.id).then(function() {
-                isUploading = false;
-                return getAllOfflineJobs().then(function(rem) {
-                  if (rem.length > 0) {
-                    syncOfflineQueue();
-                  } else {
-                    m("✓ Đã hoàn thành đồng bộ toàn bộ ảnh lên Drive!");
-                    setTimeout(function() { if (!isUploading) m(""); }, 3500);
-                  }
-                });
-              });
-            } else {
-              throw new Error("Chưa thấy file trên Drive");
-            }
-          });
-      })
-      .catch(function() {
-        isUploading = false;
-        getAllOfflineJobs().then(function(rem) {
-          m("📴 Sóng yếu: Giữ lại " + rem.length + " ảnh chưa up (Chạm để xóa tạm)");
-        });
-      });
-  });
+function fetchWithTimeout(url, options, ms) {
+  var ctrl = new AbortController();
+  var id = setTimeout(function() { ctrl.abort(); }, ms || 15000);
+  var opts = Object.assign({}, options || {}, { signal: ctrl.signal });
+  return fetch(url, opts).finally(function() { clearTimeout(id); });
 }
 
+async function checkDriveHasFile(folderId, fileName, retries) {
+  for (var i = 0; i < retries; i++) {
+    try {
+      var url = API + "?action=checkFile&folderId=" + encodeURIComponent(folderId) + "&fileName=" + encodeURIComponent(fileName) + "&t=" + Date.now();
+      var r = await fetchWithTimeout(url, {}, 8000);
+      var res = await r.json();
+      if (res && res.exists) return true;
+    } catch (e) {}
+    if (i < retries - 1) {
+      await new Promise(function(resolve) { setTimeout(resolve, 1500); });
+    }
+  }
+  return false;
+}
 
+async function syncOfflineQueue() {
+  if (isUploading) return;
+  var jobs = await getAllOfflineJobs();
+  if (!jobs || jobs.length === 0) return;
+
+  if (!navigator.onLine) {
+    m("📴 Mất mạng: Còn " + jobs.length + " ảnh chưa up, tự chạy khi có sóng...");
+    return;
+  }
+
+  isUploading = true;
+  try {
+    while (true) {
+      var currentJobs = await getAllOfflineJobs();
+      if (!currentJobs || currentJobs.length === 0) {
+        m("✓ Đã hoàn thành! Đếm lùi: 0 ảnh");
+        setTimeout(function() { m(""); }, 2000);
+        break;
+      }
+
+      if (!navigator.onLine) {
+        m("📴 Mất mạng: Giữ lại " + currentJobs.length + " ảnh chưa up...");
+        break;
+      }
+
+      var job = currentJobs[0];
+      var remaining = currentJobs.length;
+      m("☁️ Đang up Drive — Còn lại: " + remaining + " ảnh...");
+
+      // 1. Kiểm tra nhanh xem ảnh này đã nằm trên Drive chưa
+      var existsBefore = await checkDriveHasFile(job.payload.folderId, job.payload.fileName, 1);
+      if (existsBefore) {
+        c.img = job.folderUrl;
+        await deleteOfflineJob(job.id);
+        continue;
+      }
+
+      // 2. Gửi ảnh gốc lên Drive (giới hạn tối đa 20s để không bao giờ bị treo đứng)
+      await fetchWithTimeout(API, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify(job.payload)
+      }, 20000);
+
+      // 3. Chờ Google Drive ghi xong file (kiểm tra tối đa 5 lần)
+      await new Promise(function(res) { setTimeout(res, 1200); });
+      var confirmed = await checkDriveHasFile(job.payload.folderId, job.payload.fileName, 5);
+
+      if (confirmed) {
+        c.img = job.folderUrl;
+        await deleteOfflineJob(job.id);
+        var left = remaining - 1;
+        if (left > 0) {
+          m("☁️ Đã xong 1 tấm — Còn lại: " + left + " ảnh...");
+        }
+      } else {
+        m("📴 Sóng yếu: Giữ lại " + remaining + " ảnh chưa up (Chạm để xóa tạm)");
+        break;
+      }
+    }
+  } catch (err) {
+    var remErr = await getAllOfflineJobs();
+    if (remErr.length > 0) {
+      m("📴 Gián đoạn mạng: Giữ lại " + remErr.length + " ảnh chưa up...");
+    }
+  } finally {
+    isUploading = false;
+  }
+}
 
 window.addEventListener("online", function() { syncOfflineQueue(); });
-setInterval(function() { if (navigator.onLine && !isUploading) syncOfflineQueue(); }, 10000);
+setInterval(function() { if (navigator.onLine && !isUploading) syncOfflineQueue(); }, 8000);
+
 
 function detectUltraWideLens() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
