@@ -207,17 +207,50 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
         </svg>
       </button>
 
-      <button type="button" class="gear-btn" style="width:58px;height:58px;padding:0;overflow:hidden;border:1.5px solid rgba(255,255,255,.35)" onclick="tPan()" aria-label="Cài đặt">
-       <button type="button" class="gear-btn" style="width:58px;height:58px;padding:0;overflow:hidden;background:#1c1c1e;border:1.5px solid rgba(255,255,255,.35)" onclick="tPan()" aria-label="Cài đặt">
-        <svg width="58" height="58" viewBox="0 0 60 60" style="display:block">
-          <circle cx="30" cy="30" r="30" fill="#1c1c1e"/>
-          <circle cx="30" cy="30" r="24.5" fill="none" stroke="#d1d1d6" stroke-width="5.6" stroke-dasharray="2.6 2.5"/>
-          <circle cx="30" cy="30" r="19.5" fill="none" stroke="#aeaeb2" stroke-width="2.8"/>
-          <circle cx="30" cy="30" r="14" fill="none" stroke="#8e8e93" stroke-width="3" stroke-dasharray="2 2"/>
-          <line x1="30" y1="30" x2="30" y2="10" stroke="#d1d1d6" stroke-width="4.4" stroke-linecap="round"/>
-          <line x1="30" y1="30" x2="47.3" y2="40" stroke="#d1d1d6" stroke-width="4.4" stroke-linecap="round"/>
-          <line x1="30" y1="30" x2="12.7" y2="40" stroke="#d1d1d6" stroke-width="4.4" stroke-linecap="round"/>
-          <circle cx="30" cy="30" r="5.2" fill="#d1d1d6" stroke="#1c1c1e" stroke-width="1.5"/>
+            <button type="button" class="gear-btn" style="width:58px;height:58px;padding:0;overflow:hidden;background:#ffffff;border:1.5px solid rgba(255,255,255,.45)" onclick="tPan()" aria-label="Cài đặt">
+        <svg width="54" height="54" viewBox="0 0 100 100" style="display:block">
+          <defs>
+            <linearGradient id="navyGear" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2c4a6e"/>
+              <stop offset="50%" stop-color="#1b3350"/>
+              <stop offset="100%" stop-color="#102036"/>
+            </linearGradient>
+            <linearGradient id="silverWrench" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e5e9ed"/>
+              <stop offset="100%" stop-color="#a8b2bd"/>
+            </linearGradient>
+            <linearGradient id="skinTone" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f7c59f"/>
+              <stop offset="70%" stop-color="#efb082"/>
+              <stop offset="100%" stop-color="#d99162"/>
+            </linearGradient>
+          </defs>
+          <!-- Vòng bánh răng xanh navy đậm -->
+          <circle cx="50" cy="52" r="34" fill="none" stroke="#101c2c" stroke-width="12" stroke-dasharray="11 6.8"/>
+          <circle cx="50" cy="52" r="34" fill="none" stroke="url(#navyGear)" stroke-width="8.5" stroke-dasharray="10 7.8"/>
+          <circle cx="50" cy="52" r="28" fill="#ffffff" stroke="#101c2c" stroke-width="7"/>
+          <circle cx="50" cy="52" r="28" fill="none" stroke="url(#navyGear)" stroke-width="4.5"/>
+          <circle cx="50" cy="52" r="21" fill="none" stroke="#1b3350" stroke-width="3"/>
+          <!-- Thân cờ-lê xám bạc kim loại -->
+          <g transform="rotate(-38 50 52)">
+            <rect x="14" y="47" width="68" height="10" rx="3" fill="url(#silverWrench)" stroke="#101c2c" stroke-width="3"/>
+            <rect x="24" y="49.5" width="44" height="5" rx="2" fill="#8b95a1"/>
+            <circle cx="14" cy="52" r="8" fill="url(#silverWrench)" stroke="#101c2c" stroke-width="3"/>
+            <circle cx="14" cy="52" r="3.5" fill="#1b3350"/>
+            <!-- Đầu ngàm cờ-lê -->
+            <path d="M77,42 A12,12 0 1,1 77,62 L89,57 L83,52 L89,47 Z" fill="url(#silverWrench)" stroke="#101c2c" stroke-width="3" stroke-linejoin="round"/>
+          </g>
+          <!-- Cổ tay và nắm đấm màu da tự nhiên -->
+          <path d="M46,85 L36,56 L58,48 L72,82 Z" fill="url(#skinTone)" stroke="#101c2c" stroke-width="3" stroke-linejoin="round"/>
+          <line x1="51" y1="62" x2="57" y2="83" stroke="#101c2c" stroke-width="2" stroke-linecap="round"/>
+          <line x1="60" y1="58" x2="67" y2="80" stroke="#101c2c" stroke-width="2" stroke-linecap="round"/>
+          <!-- 4 ngón tay nắm chặt -->
+          <rect x="27" y="36" width="9" height="17" rx="4.5" transform="rotate(-25 31 44)" fill="url(#skinTone)" stroke="#101c2c" stroke-width="2.8"/>
+          <rect x="34" y="31" width="9" height="18" rx="4.5" transform="rotate(-25 38 40)" fill="url(#skinTone)" stroke="#101c2c" stroke-width="2.8"/>
+          <rect x="41" y="27" width="9" height="18" rx="4.5" transform="rotate(-25 45 36)" fill="url(#skinTone)" stroke="#101c2c" stroke-width="2.8"/>
+          <rect x="48" y="25" width="9" height="17" rx="4.5" transform="rotate(-25 52 33)" fill="url(#skinTone)" stroke="#101c2c" stroke-width="2.8"/>
+          <!-- Ngón cái khóa ngang -->
+          <rect x="39" y="34" width="21" height="8" rx="4" transform="rotate(-18 49 38)" fill="url(#skinTone)" stroke="#101c2c" stroke-width="2.8"/>
         </svg>
       </button>
     </div>
