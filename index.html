@@ -197,7 +197,7 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
     <rect x="10.2" y="1.5" width="3.6" height="7.5" rx="1.8" fill="#FF2D55" transform="rotate(270 12 12)"/>
     <rect x="10.2" y="1.5" width="3.6" height="7.5" rx="1.8" fill="#FF3B30" transform="rotate(315 12 12)"/>
   </svg>
-  <span>Chọn nhiều ảnh</span>
+  <span>Chọn Ảnh</span>
 </button>
 
   </div>
@@ -629,7 +629,7 @@ function setBurstZoom(z, btn) {
   if (z === 0.5) {
     if (ultraWideId) { openBurstCam(ultraWideId); }
     else {
-      alert("iOS khóa ống kính góc rộng 0.5x trên chế độ web này. Để chụp 0.5x, hãy chụp bằng app Camera gốc iPhone rồi bấm '🖼️ Chọn nhiều ảnh' nhé!");
+      alert("iOS khóa ống kính góc rộng 0.5x trên chế độ web này. Để chụp 0.5x, hãy chụp bằng app Camera gốc iPhone rồi bấm '🖼️ Chọn Ảnh' nhé!");
       burstZoom = 1;
       document.querySelectorAll("#bZoomBar .bz-btn").item(1).classList.add("active");
       if (btn) btn.classList.remove("active");
