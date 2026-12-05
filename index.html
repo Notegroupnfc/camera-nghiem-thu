@@ -447,53 +447,46 @@ function syncOfflineQueue() {
     if (!jobs || jobs.length === 0) return;
 
     if (!navigator.onLine) {
-      m("📴 Mất mạng: Giữ lại " + jobs.length + " ảnh chưa up, tự đẩy khi có sóng...");
+      m("📴 Mất mạng: Giữ lại " + jobs.length + " ảnh chưa up, tự chạy tiếp khi có mạng...");
       return;
     }
 
     isUploading = true;
     var job = jobs.shift();
     var remainingBefore = jobs.length + 1;
-    var checkUrl = API + "?action=checkFile&folderId=" + encodeURIComponent(job.payload.folderId) + "&fileName=" + encodeURIComponent(job.payload.fileName);
+    m("☁️ Đang up ảnh gốc lên Drive (Còn " + remainingBefore + " ảnh chưa up)...");
 
-    // BƯỚC A: Kiểm tra trước xem ảnh này đã nằm trên Drive chưa (tránh up trùng tuyệt đối)
-    fetch(checkUrl).then(function(r) { return r.json(); }).then(function(preChk) {
-      if (preChk && preChk.exists) {
-        return deleteOfflineJob(job.id).then(function() {
-          isUploading = false;
-          syncOfflineQueue();
-        });
-      }
-
-      // BƯỚC B: Nếu chưa có trên Drive mới tiến hành gửi lên bằng no-cors
-      m("☁️ Đang up Drive (Còn " + remainingBefore + " ảnh chưa up)...");
-      return fetch(API, { method: "POST", mode: "no-cors", body: JSON.stringify(job.payload) })
-        .then(function() { return new Promise(function(res) { setTimeout(res, 1800); }); })
-        .then(function() { return fetch(checkUrl).then(function(r) { return r.json(); }); })
-        .then(function(postChk) {
-          if (postChk && postChk.exists) {
-            c.img = job.folderUrl;
-            return deleteOfflineJob(job.id).then(function() {
-              isUploading = false;
-              return getAllOfflineJobs().then(function(rem) {
-                if (rem.length > 0) {
-                  syncOfflineQueue();
-                } else {
-                  m("✓ Đã hoàn thành đồng bộ toàn bộ ảnh lên Drive!");
-                  setTimeout(function() { if (!isUploading) m(""); }, 3500);
-                }
-              });
+    // Gửi POST dạng text/plain mặc định (không bị Preflight CORS) để nhận phản hồi trực tiếp từ Google Drive
+    fetch(API, {
+      method: "POST",
+      body: JSON.stringify(job.payload)
+    })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (res && res.success) {
+          c.img = job.folderUrl;
+          // Drive đã ghi xong file chất lượng gốc -> Xóa vĩnh viễn khỏi máy
+          return deleteOfflineJob(job.id).then(function() {
+            isUploading = false;
+            return getAllOfflineJobs().then(function(rem) {
+              if (rem.length > 0) {
+                syncOfflineQueue();
+              } else {
+                m("✓ Đã hoàn thành đồng bộ toàn bộ ảnh lên Drive!");
+                setTimeout(function() { if (!isUploading) m(""); }, 3500);
+              }
             });
-          } else {
-            throw new Error("Chưa xác nhận được trên Drive");
-          }
+          });
+        } else {
+          throw new Error((res && res.error) ? res.error : "Lỗi ghi file Drive");
+        }
+      })
+      .catch(function() {
+        isUploading = false;
+        getAllOfflineJobs().then(function(rem) {
+          m("📴 Mất mạng/Sóng yếu: Giữ lại " + rem.length + " ảnh chưa up (Chạm để xóa tạm)");
         });
-    }).catch(function() {
-      isUploading = false;
-      getAllOfflineJobs().then(function(rem) {
-        m("📴 Sóng yếu: Giữ lại " + rem.length + " ảnh chưa up (Chạm vào đây để xóa tạm)");
       });
-    });
   });
 }
 
@@ -603,7 +596,15 @@ function renderReviewTray() {
   });
   previewStaged(stagedPhotos.length - 1);
 }
-function previewStaged(idx) { var du = stagedPhotos.slice(idx, idx + 1).pop(); if (!du) return; var pi = document.getElementById("pImg"); pi.src = du; pi.style.display = "block"; }
+function previewStaged(idx) {
+  var du = stagedPhotos.slice(idx, idx + 1).pop();
+  if (!du) return;
+  var pi = document.getElementById("pImg");
+  pi.src = du;
+  pi.style.display = "block";
+  if (document.getElementById("wmBox")) document.getElementById("wmBox").style.display = "none";
+}
+
 function removeStaged(idx) { stagedPhotos.splice(idx, 1); renderReviewTray(); }
 
 function confirmUploadAll() {
@@ -617,7 +618,7 @@ function confirmUploadAll() {
   var chain = Promise.resolve();
   list.forEach(function(du, idx) {
     totalSaved++;
-   var fName = getNextImgName();
+    var fName = getNextImgName();
     document.getElementById("thb").innerHTML = '<img src="' + du + '"><span id="cntBadge" class="badge" style="display:block">' + totalSaved + '</span>';
     if (shouldSaveLocal) {
       setTimeout(function() { downloadToIphone(du, fName); }, idx * 350);
@@ -638,7 +639,10 @@ function stageImage(el, wo, ho, doneCb, zoomFactor) {
   var rt = c.r ? (isPhotoLand ? 16/9 : 9/16) : (isPhotoLand ? 4/3 : 3/4), sx = 0, sy = 0, sw = wo, sh = ho;
   if (wo / ho > rt) { sw = ho * rt; sx = (wo - sw) / 2; } else { sh = wo / rt; sy = (ho - sh) / 2; }
   if (z > 1) { var zw = sw / z, zh = sh / z; sx += (sw - zw) / 2; sy += (sh - zh) / 2; sw = zw; sh = zh; }
-  cv.width = sw; cv.height = sh; ctx.drawImage(el, sx, sy, sw, sh, 0, 0, sw, sh);
+
+  // Giữ nguyên 100% độ phân giải gốc của camera
+  cv.width = sw; cv.height = sh;
+  ctx.drawImage(el, sx, sy, sw, sh, 0, 0, sw, sh);
   if (c.s) {
     var ln = drawWM().split("\n"), baseDim = Math.min(sw, sh), sc = baseDim / 380;
     var rS = document.getElementById("rS"), sC = document.getElementById("sC"), rO = document.getElementById("rO"), fz = (rS ? parseInt(rS.value) : 14) * sc;
@@ -647,7 +651,7 @@ function stageImage(el, wo, ho, doneCb, zoomFactor) {
     ctx.textAlign = iR ? "right" : "left"; var x = iR ? (sw - pd) : pd, y = iB ? (sh - pd - (ln.length - 1) * lh) : (pd + fz);
     ln.forEach(function(l) { ctx.fillText(l, x, y); y += lh; }); ctx.restore();
   }
-  stagedPhotos.push(cv.toDataURL("image/jpeg", 0.90));
+  stagedPhotos.push(cv.toDataURL("image/jpeg", 0.95));
   if (doneCb) doneCb();
 }
 
