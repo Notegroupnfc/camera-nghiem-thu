@@ -198,6 +198,7 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
     <div class="row"><span>Ngày & Giờ</span><input type="checkbox" id="cD" checked onchange="drawWM()"></div>
     <div class="row"><span>Tọa độ GPS</span><input type="checkbox" id="cG" onchange="drawWM()"></div>
     <div class="row"><span>Địa chỉ / Ghi chú</span><input type="checkbox" id="cN" checked onchange="drawWM()"></div>
+    <div class="row"><span>Tự lưu bản sao về máy</span><input type="checkbox" id="cSaveLocal" checked></div>
   </div>
   <div class="pane" id="p2">
     <label style="font-size:13px">Cỡ chữ: <span id="vS">14</span>px</label>
@@ -400,30 +401,131 @@ function previewStaged(idx) {
 }
 function removeStaged(idx) { stagedPhotos.splice(idx, 1); renderReviewTray(); }
 
+/* HỆ THỐNG LƯU TẠM OFFLINE (INDEXEDDB) + TỰ ĐẨY DRIVE KHI CÓ MẠNG + TẢI VỀ IPHONE */
+var dbPromise = new Promise(function(resolve) {
+  if (!window.indexedDB) return resolve(null);
+  var req = indexedDB.open("CameraNT_OfflineDB", 1);
+  req.onupgradeneeded = function(e) {
+    var db = e.target.result;
+    if (!db.objectStoreNames.contains("queue")) db.createObjectStore("queue", { keyPath: "qid", autoIncrement: true });
+  };
+  req.onsuccess = function(e) { resolve(e.target.result); };
+  req.onerror = function() { resolve(null); };
+});
+
+function dbAddJob(job) {
+  return dbPromise.then(function(db) {
+    if (!db) return null;
+    return new Promise(function(res) {
+      var tx = db.transaction("queue", "readwrite");
+      var req = tx.objectStore("queue").add(job);
+      req.onsuccess = function(e) { res(e.target.result); };
+      req.onerror = function() { res(null); };
+    });
+  });
+}
+
+function dbGetAllJobs() {
+  return dbPromise.then(function(db) {
+    if (!db) return [];
+    return new Promise(function(res) {
+      var tx = db.transaction("queue", "readonly");
+      var req = tx.objectStore("queue").getAll();
+      req.onsuccess = function(e) { res(e.target.result || []); };
+      req.onerror = function() { res([]); };
+    });
+  });
+}
+
+function dbDeleteJob(qid) {
+  return dbPromise.then(function(db) {
+    if (!db || !qid) return;
+    var tx = db.transaction("queue", "readwrite");
+    tx.objectStore("queue").delete(qid);
+  });
+}
+
+function saveCopyToDevice(dataUrl, fileName) {
+  try {
+    var a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (e) {}
+}
+
 function confirmUploadAll() {
   if (!c.id) { toggleDrawer(true); return alert("Vui lòng chọn Folder chụp trước!"); }
   if (stagedPhotos.length === 0) return;
-  var count = stagedPhotos.length;
-  stagedPhotos.forEach(function(du) {
+
+  var autoLocal = document.getElementById("cSaveLocal") && document.getElementById("cSaveLocal").checked;
+  var batch = stagedPhotos.slice();
+  stagedPhotos = [];
+  renderReviewTray();
+
+  m("💾 Đang lưu an toàn " + batch.length + " ảnh...");
+
+  var tasks = batch.map(function(du, idx) {
     totalSaved++;
+    var fName = "NT_" + Date.now() + "_" + totalSaved + ".jpg";
     document.getElementById("thb").innerHTML = '<img src="' + du + '"><span id="cntBadge" class="badge" style="display:block">' + totalSaved + '</span>';
-    uploadQueue.push({ folderUrl: c.url, payload: { action: "uploadPhoto", base64Data: du, fileName: "NT_" + Date.now() + "_" + totalSaved + ".jpg", folderId: c.id } });
+
+    if (autoLocal) {
+      setTimeout(function() { saveCopyToDevice(du, fName); }, idx * 350);
+    }
+
+    return dbAddJob({
+      folderUrl: c.url,
+      payload: { action: "uploadPhoto", base64Data: du, fileName: fName, folderId: c.id }
+    });
   });
-  stagedPhotos = []; renderReviewTray();
-  m("⏳ Đang chạy ngầm lưu " + count + " ảnh lên Drive...");
-  processUploadQueue();
+
+  Promise.all(tasks).then(function() {
+    processUploadQueue();
+  });
 }
 
 function processUploadQueue() {
-  if (isUploading || uploadQueue.length === 0) return;
-  isUploading = true; var job = uploadQueue.shift();
-  m("⏳ Đang chạy ngầm lưu Drive (" + (uploadQueue.length + 1) + " còn lại)...");
-  fetch(API, { method: "POST", mode: "no-cors", body: JSON.stringify(job.payload) }).then(function() {
-    c.img = job.folderUrl; isUploading = false;
-    if (uploadQueue.length > 0) processUploadQueue();
-    else { m("✓ Đã lưu xong toàn bộ ảnh vào Drive!"); setTimeout(function() { if (!isUploading && uploadQueue.length === 0) m(""); }, 2500); }
-  }).catch(function() { isUploading = false; m("⚠️ Lỗi mạng khi lưu 1 ảnh!"); if (uploadQueue.length > 0) processUploadQueue(); });
+  if (isUploading) return;
+  dbGetAllJobs().then(function(jobs) {
+    if (!jobs || jobs.length === 0) return;
+    if (!navigator.onLine) {
+      m("📴 Mất mạng: Đã lưu tạm " + jobs.length + " ảnh trên máy (tự đẩy khi có sóng)");
+      return;
+    }
+
+    isUploading = true;
+    var job = jobs[0];
+    m("⏳ Đang đẩy Drive (" + jobs.length + " ảnh chờ)...");
+
+    fetch(API, { method: "POST", mode: "no-cors", body: JSON.stringify(job.payload) })
+      .then(function() {
+        c.img = job.folderUrl;
+        return dbDeleteJob(job.qid);
+      })
+      .then(function() {
+        isUploading = false;
+        dbGetAllJobs().then(function(rem) {
+          if (rem.length > 0) processUploadQueue();
+          else {
+            m("✓ Đã lưu toàn bộ ảnh lên Drive!");
+            setTimeout(function() { if (!isUploading) m(""); }, 2500);
+          }
+        });
+      })
+      .catch(function() {
+        isUploading = false;
+        m("📴 Mất kết nối: Đã giữ " + jobs.length + " ảnh an toàn, tự thử lại...");
+        setTimeout(processUploadQueue, 6000);
+      });
+  });
 }
+
+window.addEventListener("online", function() { processUploadQueue(); });
+setTimeout(processUploadQueue, 2000);
+
 
 function stageImage(el, wo, ho, doneCb, zoomFactor) {
   var z = zoomFactor || 1;
