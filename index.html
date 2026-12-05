@@ -689,7 +689,10 @@ function confirmUploadAll() {
   list.forEach(function(du, idx) {
     totalSaved++;
     var fName = getNextImgName();
-    document.getElementById("thb").innerHTML = '<img src="' + du + '"><span id="cntBadge" class="badge" style="display:block">' + totalSaved + '</span>';
+    var thbEl = document.getElementById("thb");
+    if (thbEl) {
+      thbEl.innerHTML = '<img src="' + du + '"><span id="cntBadge" class="badge" style="display:block">' + totalSaved + '</span>';
+    }
     if (shouldSaveLocal) {
       setTimeout(function() { downloadToIphone(du, fName); }, idx * 350);
     }
@@ -702,6 +705,7 @@ function confirmUploadAll() {
   });
   chain.then(function() { syncOfflineQueue(); });
 }
+
 
 function stageImage(el, wo, ho, doneCb, zoomFactor) {
   var z = zoomFactor || 1;
