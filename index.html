@@ -14,29 +14,27 @@ body{background:#000;color:#fff;height:100dvh;width:100vw;overflow:hidden;positi
 .cam-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;z-index:1}
 .box{position:relative;width:100%;height:100%;background:#111;overflow:hidden;display:flex;align-items:center;justify-content:center}
 #pImg{width:100%;height:100%;object-fit:contain;display:none}
-.guide{position:absolute;text-align:center;padding:24px 20px;cursor:pointer;z-index:15;background:rgba(28,28,30,.92);border-radius:20px;border:1.5px solid rgba(52,199,89,.6);max-width:86%}
 .grid{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);z-index:5}
 .grid div{border:.5px solid rgba(255,255,255,.15)}
-.wm{position:absolute;padding:12px 16px;pointer-events:none;text-shadow:0 1px 4px #000,0 0 2px #000;line-height:1.35;max-width:88%;white-space:pre-wrap;font-weight:700;z-index:10;font-size:14px}
+.wm{position:absolute;padding:10px 14px;pointer-events:none;text-shadow:0 1px 4px #000,0 0 2px #000;line-height:1.35;max-width:88%;white-space:pre-wrap;font-weight:700;z-index:10;font-size:14px}
 .pos-br{bottom:215px;right:12px;text-align:right}
 .pos-bl{bottom:215px;left:12px;text-align:left}
 .pos-tr{top:64px;right:12px;text-align:right}
 .pos-tl{top:64px;left:12px;text-align:left}
 .top-hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;z-index:30;display:flex;flex-direction:column;gap:8px}
-.pill-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(28,28,30,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.15)}
-.folder-pill{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#ffcc00;cursor:pointer}
+.pill-bar{display:flex;align-items:center;justify-content:space-between;gap:5px;background:rgba(28,28,30,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:8px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.15)}
+.folder-pill{flex:1;min-width:0;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#ffcc00;cursor:pointer}
 .folder-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .folder-drawer{background:rgba(28,28,30,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.8)}
 .folder-drawer.collapsed{display:none}
 .row-bar{display:flex;gap:6px}
-select,input[type="text"]{flex:1;min-width:0;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:10px;border-radius:10px;font-size:14px;outline:none}
+select,input[type="text"],input[type="email"]{flex:1;min-width:0;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:10px;border-radius:10px;font-size:14px;outline:none}
 button{border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;padding:8px 12px;color:#fff;background:#3a3a3c}
 button:active{opacity:.75}
 .blue{background:#007aff}
 .green{background:#34c759;color:#000}
 .orange{background:#ff9f0a;color:#000}
-.mini-btn{padding:6px 10px;font-size:12px;border-radius:8px;white-space:nowrap}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34c759;margin-left:5px}
+.mini-btn{padding:6px 8px;font-size:11px;border-radius:8px;white-space:nowrap}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34c759;margin-left:5px;transition:background .15s}
 .dot.off{background:#ff3b30 !important}
 
@@ -70,8 +68,18 @@ button:active{opacity:.75}
   .burst-controls{flex-direction:column-reverse;gap:6px;flex:1;justify-content:center}
   .burst-controls .shutter{width:60px;height:60px}
   .burst-controls .shutter-in{width:48px;height:48px}
+  .top-hud{right:112px;left:max(14px,env(safe-area-inset-left));top:10px}
+  .review-bar{right:112px;left:max(14px,env(safe-area-inset-left));bottom:12px}
+  .bottom-hud{top:0;bottom:0;left:auto;right:0;width:102px;padding:10px max(10px,env(safe-area-inset-right)) 10px 6px;background:rgba(0,0,0,.88);border-left:1px solid rgba(255,255,255,.1);flex-direction:column;justify-content:space-between;align-items:center;gap:4px}
+  .quick-links{flex-direction:column;gap:4px;width:100%}
+  .link-chip{padding:5px 3px;font-size:9px;border-radius:8px;width:100%;text-align:center}
+  .controls-row{flex-direction:column-reverse;justify-content:space-between;align-items:center;padding:2px 0;flex:1;width:100%}
+  .shutter{width:64px;height:64px}
+  .shutter-in{width:52px;height:52px;font-size:22px}
+  .thumb,.gear-btn{width:44px;height:44px;font-size:9px}
+  .pos-br{bottom:95px;right:116px;text-align:right}
+  .pos-bl{bottom:95px;left:max(18px,env(safe-area-inset-left));text-align:left}
 }
-
 
 .bottom-hud{position:fixed;bottom:0;left:0;right:0;z-index:30;padding:10px 12px max(18px,env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.92) 65%,rgba(0,0,0,0));display:flex;flex-direction:column;gap:10px}
 .quick-links{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
@@ -85,184 +93,14 @@ button:active{opacity:.75}
 .shutter:active .shutter-in{transform:scale(.86);background:#ffcc00}
 .gear-btn{width:52px;height:52px;border-radius:50%;background:rgba(44,44,46,.85);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px;border:1px solid rgba(255,255,255,.15)}
 
-@media (orientation: landscape) {
-  .top-hud{right:112px;left:max(14px,env(safe-area-inset-left));top:10px}
-  .review-bar{right:112px;left:max(14px,env(safe-area-inset-left));bottom:12px}
-  .bottom-hud{top:0;bottom:0;left:auto;right:0;width:102px;padding:10px max(10px,env(safe-area-inset-right)) 10px 6px;background:rgba(0,0,0,.88);border-left:1px solid rgba(255,255,255,.1);flex-direction:column;justify-content:space-between;align-items:center;gap:4px}
-  .quick-links{flex-direction:column;gap:4px;width:100%}
-  .link-chip{padding:5px 3px;font-size:9px;border-radius:8px;width:100%;text-align:center}
-  .controls-row{flex-direction:column-reverse;justify-content:space-between;align-items:center;padding:2px 0;flex:1;width:100%}
-  .shutter{width:64px;height:64px}
-  .shutter-in{width:52px;height:52px;font-size:22px}
-  .thumb,.gear-btn{width:44px;height:44px;font-size:9px}
-  .pos-br{bottom:95px;right:116px;text-align:right}
-  .pos-bl{bottom:95px;left:max(18px,env(safe-area-inset-left));text-align:left}
-}
 .panel{position:fixed;bottom:0;left:0;right:0;background:#1c1c1e;padding:16px 16px max(24px,env(safe-area-inset-bottom));border-top-left-radius:20px;border-top-right-radius:20px;border-top:1px solid #444;z-index:60;display:none;max-height:85dvh;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,.8)}
 .panel.open{display:block}
-.tabs{display:flex;gap:4px;margin-bottom:12px;background:#2c2c2e;padding:4px;border-radius:10px}
-.tab{flex:1;padding:8px 2px;font-size:12px;background:transparent;border-radius:8px}
-.tab.active{background:#007aff}
-.pane{display:none;flex-direction:column;gap:12px}
-.pane.active{display:flex}
-.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #333;font-size:14px}
-textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:10px;border-radius:10px;font-size:14px}
-</style>
-</head>
-<body>
-<div id="msg"></div>
-<canvas id="cv" style="display:none"></canvas>
-<input type="file" id="ncam" accept="image/*" capture="environment" style="display:none" onchange="onFiles(this)">
-<input type="file" id="ngal" accept="image/*" multiple style="display:none" onchange="onFiles(this)">
-
-<div id="burstOverlay" class="burst-overlay">
-  <div class="burst-top">
-    <span id="bCounter" style="background:rgba(44,44,46,.9);padding:5px 10px;border-radius:12px;font-size:12px;font-weight:700;color:#ffcc00">Đã chụp: 0 ảnh</span>
-    <button type="button" class="mini-btn" style="background:rgba(44,44,46,.9);border:1px solid rgba(255,255,255,.25)" onclick="fStp()">Stamp<span id="dStpBurst" class="dot"></span></button>
-    <button type="button" class="green mini-btn" onclick="closeBurstCam()">✓ Xong (Xem lại)</button>
-  </div>
-  <div class="burst-stage" id="burstStage">
-    <div class="burst-frame" id="burstFrame">
-      <video id="bVid" autoplay playsinline webkit-playsinline muted></video>
-      <div class="burst-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
-      <div class="burst-center-mark"></div>
-      <div id="bWmPreview" class="wm pos-br" style="bottom:8px;right:8px"></div>
-    </div>
-  </div>
-  <div id="bFlash" class="burst-flash"></div>
-  <div class="burst-bot">
-    <div class="burst-zoom" id="bZoomBar">
-      <button type="button" class="bz-btn" onclick="setBurstZoom(0.5,this)">0.5x</button>
-      <button type="button" class="bz-btn active" onclick="setBurstZoom(1,this)">1x</button>
-      <button type="button" class="bz-btn" onclick="setBurstZoom(2,this)">2x</button>
-      <button type="button" class="bz-btn" onclick="setBurstZoom(3,this)">3x</button>
-      <button type="button" class="bz-btn" onclick="setBurstZoom(5,this)">5x</button>
-    </div>
-    <div class="burst-controls">
-      <button type="button" class="mini-btn" style="background:rgba(44,44,46,.88)" onclick="flipBurstCam()">🔄 Đổi Cam</button>
-      <button type="button" class="shutter" onclick="burstSnap()"><div class="shutter-in"></div></button>
-      <button type="button" class="blue mini-btn" onclick="closeBurstCam()">Xem lại ➔</button>
-    </div>
-  </div>
-</div>
-
-
-<div class="top-hud">
-  <div class="pill-bar">
-    <div class="folder-pill" onclick="toggleDrawer()"><span id="lbl">⚠️ Chạm để chọn Folder chụp ▾</span></div>
-    <button type="button" class="blue mini-btn" id="bRat" onclick="fRat()">4:3</button>
-    <button type="button" class="mini-btn" onclick="fStp()">Stamp<span id="dStp" class="dot"></span></button>
-  </div>
-  <div class="folder-drawer" id="folderDrawer">
-    <div class="row-bar">
-      <select id="selLv1" onchange="pickLv1()"><option value="">1. Chọn Khách Hàng...</option></select>
-      <select id="selLv2" onchange="pickLv2()" style="display:none"><option value="">2. Chọn Lên QC / Hạ QC...</option></select>
-    </div>
-    <div class="row-bar" id="rowLv3" style="display:none">
-      <input type="text" id="txtFilter" placeholder="Gõ số (VD: 1, 3)..." oninput="filterLv3()" style="max-width:38%">
-      <select id="selLv3" onchange="pickLv3()"><option value="">3. Chọn Điểm Chụp...</option></select>
-    </div>
-    <div class="row-bar">
-      <input type="text" id="txt" placeholder="Hoặc nhập tên tạo Folder mới...">
-      <button type="button" class="blue" onclick="mkFolder()">+ Tạo</button>
-      <button type="button" style="background:#48484a" onclick="toggleDrawer()">Thu gọn ▲</button>
-    </div>
-  </div>
-</div>
-
-<div id="reviewBar" class="review-bar">
-  <div id="reviewStrip" class="review-strip"></div>
-  <div style="display:flex;gap:6px">
-    <button type="button" class="orange" style="flex:1;font-size:12px" onclick="openBurstCam()">⚡ Chụp thêm</button>
-    <button type="button" id="btnConfirmUpload" class="green" style="flex:2;font-size:13px" onclick="confirmUploadAll()">✓ Sử dụng ảnh & Lưu Drive (0)</button>
-  </div>
-</div>
-
-<div class="bottom-hud">
-  <div class="quick-links">
-    <button type="button" class="link-chip" style="color:#ff9f0a" onclick="openBurstCam()">⚡ Chụp liên tục</button>
-    <button type="button" class="link-chip" style="color:#ffcc00" onclick="pickGal()">🖼️ Chọn nhiều ảnh</button>
-    <button type="button" class="link-chip" style="color:#32ade6" onclick="lCam()">📷 Link Chụp</button>
-    <button type="button" class="link-chip" style="color:#34c759" onclick="lDrv()">📂 Link Drive</button>
-  </div>
-  <div class="controls-row">
-    <div class="thumb" id="thb" onclick="oImg()"><span>Ảnh<br>đã lưu</span><span id="cntBadge" class="badge">0</span></div>
-    <button type="button" class="shutter" onclick="snap()"><div class="shutter-in">📷</div></button>
-    <button type="button" class="gear-btn" onclick="tPan()"><span style="font-size:16px">⚙️</span><span>Cài đặt</span></button>
-  </div>
-</div>
-
-<div id="pan" class="panel">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-    <span style="font-weight:700;font-size:15px">Cài đặt hiển thị ảnh</span>
-    <button type="button" class="blue mini-btn" onclick="tPan()">Xong ✓</button>
-  </div>
-   <div class="tabs">
-    <button type="button" class="tab" onclick="tab(0,this)">Vị trí</button>
-    <button type="button" class="tab" onclick="tab(1,this)">Nội dung</button>
-    <button type="button" class="tab" onclick="tab(2,this)">Cỡ chữ</button>
-    <button type="button" class="tab active" onclick="tab(3,this)">Địa chỉ</button>
-    <button type="button" class="tab" onclick="tab(4,this)">Độ mờ</button>
-    <button type="button" class="tab" onclick="tab(5,this);loadPerms()">Phân quyền</button>
-  </div>
-  <div class="pane" id="p0">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <button type="button" onclick="sPos('pos-tl')">↖ Trên Trái</button>
-      <button type="button" onclick="sPos('pos-tr')">↗ Trên Phải</button>
-      <button type="button" onclick="sPos('pos-bl')">↙ Dưới Trái</button>
-      <button type="button" onclick="sPos('pos-br')">↘ Dưới Phải</button>
-    </div>
-  </div>
-  <div class="pane" id="p1">
-    <div class="row"><span>Ngày & Giờ</span><input type="checkbox" id="cD" checked onchange="drawWM()"></div>
-    <div class="row"><span>Tọa độ GPS</span><input type="checkbox" id="cG" onchange="drawWM()"></div>
-    <div class="row"><span>Địa chỉ / Ghi chú</span><input type="checkbox" id="cN" checked onchange="drawWM()"></div>
-    <div class="row"><span>Tự tải file về Safari (Hỏi xác nhận)</span><input type="checkbox" id="cSaveLocal"></div>
-
-  </div>
-  <div class="pane" id="p2">
-    <label style="font-size:13px">Cỡ chữ: <span id="vS">14</span>px</label>
-    <input type="range" id="rS" min="10" max="26" value="14" oninput="drawWM()">
-    <select id="sC" onchange="drawWM()">
-      <option value="#ffffff">Chữ Trắng</option>
-      <option value="#ffcc00">Chữ Vàng</option>
-      <option value="#00ffcc">Chữ Xanh Ngọc</option>
-    </select>
-  </div>
-  <div class="pane active" id="p3">
-    <div style="display:flex;gap:6px">
-      <button type="button" id="btnAutoGPS" class="blue" style="flex:1;font-size:12px" onclick="switchAutoGPS()">📍 1. Lấy vị trí GPS</button>
-      <button type="button" id="btnManualAdd" style="flex:1;font-size:12px;background:#3a3a3c" onclick="switchManualAdd()">✍️ 2. Add thủ công</button>
-    </div>
-    <select id="nearbyList" onchange="pickNearbyAddr()" style="display:none;background:#1c1c1e;border:1px solid #007aff;color:#32ade6;font-size:13px">
-      <option value="">-- Chọn địa chỉ chính xác hoặc lân cận --</option>
-    </select>
-    <textarea id="tN" rows="3" oninput="onAddrTyping()" placeholder="Bấm '1. Lấy vị trí GPS' hoặc nhập thủ công..."></textarea>
-    <div id="addrModeHint" style="font-size:11px;color:#34c759"></div>
-  </div>
-  <div class="pane" id="p4">
-    <label style="font-size:13px">Độ rõ nét: <span id="vO">100</span>%</label>
-    <input type="range" id="rO" min="30" max="100" value="100" oninput="drawWM()">
-  </div>
-    <div class="pane" id="p5">
-    <div id="permFolderTitle" style="font-size:12px;color:#ffcc00;font-weight:700">⚠️ Chưa chọn Folder để phân quyền</div>
-    <div style="display:flex;gap:6px">
-      <input type="email" id="inpPermEmail" placeholder="Nhập Gmail thợ hoặc khách..." style="flex:2;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:10px;border-radius:10px;font-size:13px;outline:none">
-      <select id="selPermRole" style="flex:1;font-size:12px;padding:8px">
-        <option value="editor">Thợ chụp (Sửa)</option>
-        <option value="viewer">Khách (Xem)</option>
-      </select>
-    </div>
-    <button type="button" class="green" onclick="addPermEmail()">+ Cấp quyền Email này</button>
-    <div id="permList" style="display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;margin-top:4px"></div>
-  </div>
-</div>
-
+.tabs{display:flex;gap:3px;margin-bottom:12px;background:#2c2c2e;padding:4px;border-radius:10px;overflow-x:auto}
 <script>
 var API = "https://script.google.com/macros/s/AKfycbx4iIjeCWNeguaCPmdSli3a__9fKDf1iiGdvM3WiOdLktVZEtAlvjL34Q997x3raT8E/exec";
 var c = { id: "", nm: "", url: "", curParent: "", lv3List: [], img: "", r: false, s: true, p: "pos-br", g: "GPS: Đang định vị..." };
 var isManualMode = false, lastLat = 0, lastLon = 0;
-var stagedPhotos = [], uploadQueue = [], isUploading = false, totalSaved = 0;
+var stagedPhotos = [], isUploading = false, totalSaved = 0, isSnapping = false;
 var burstStream = null, burstFront = false, burstZoom = 1, ultraWideId = null;
 
 function m(t) { var b = document.getElementById("msg"); if (!t) { b.style.display = "none"; return; } b.innerText = t; b.style.display = "block"; }
@@ -279,8 +117,12 @@ function drawWM() {
   }
   if (document.getElementById("cG").checked) a.push(c.g);
   if (document.getElementById("cN").checked) { var tx = document.getElementById("tN").value.trim(); if (tx) a.push(tx); }
-  var e = document.getElementById("wmBox"); e.style.fontSize = sz + "px"; e.style.color = cl; e.style.opacity = op / 100; e.innerText = a.join("\n");
-  return a.join("\n");
+  var txtOut = a.join("\n");
+  var e = document.getElementById("wmBox");
+  if (e) { e.style.fontSize = sz + "px"; e.style.color = cl; e.style.opacity = op / 100; e.innerText = txtOut; }
+  var bw = document.getElementById("bWmPreview");
+  if (bw) { bw.className = "wm " + c.p; bw.style.bottom = "8px"; bw.style.right = "8px"; bw.style.fontSize = sz + "px"; bw.style.color = cl; bw.style.opacity = op / 100; bw.innerText = txtOut; }
+  return txtOut;
 }
 function setF(id, nm, u) { c.id = id; c.nm = nm; c.url = u; var l = document.getElementById("lbl"); l.style.color = "#34c759"; l.innerText = "📁 " + nm + " ▾"; }
 function loadLv1() {
@@ -288,7 +130,7 @@ function loadLv1() {
   fetch(API + "?action=listFolders").then(function(r) { return r.json(); }).then(function(ar) {
     s.innerHTML = '<option value="">1. Chọn Khách Hàng...</option>';
     (ar || []).forEach(function(f) { var o = document.createElement("option"); o.value = f.id; o.text = f.name; o.setAttribute("data-u", f.url); s.appendChild(o); });
-  }).catch(function() { s.innerHTML = '<option value="">Lỗi tải Khách Hàng</option>'; });
+  }).catch(function() { s.innerHTML = '<option value="">1. Chọn Khách Hàng (Offline)</option>'; });
 }
 function pickLv1() {
   var s = document.getElementById("selLv1"), o = s.options[s.selectedIndex], s2 = document.getElementById("selLv2"), r3 = document.getElementById("rowLv3");
@@ -336,7 +178,7 @@ function mkFolder() {
   }).catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
 }
 function fRat() { c.r = !c.r; document.getElementById("bRat").innerText = c.r ? "16:9" : "4:3"; resizeBurstFrame(); }
-functionfunction fStp() {
+function fStp() {
   c.s = !c.s;
   var d1 = document.getElementById("dStp"), d2 = document.getElementById("dStpBurst");
   if (d1) d1.style.background = c.s ? "#34c759" : "#ff3b30";
@@ -346,12 +188,81 @@ functionfunction fStp() {
   if (w2) w2.style.display = c.s ? "block" : "none";
 }
 
+function downloadToIphone(dataUrl, fileName) {
+  try {
+    var a = document.createElement("a"); a.href = dataUrl; a.download = fileName;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  } catch (e) {}
+}
+
+var dbPromise = new Promise(function(resolve) {
+  if (!window.indexedDB) return resolve(null);
+  var req = indexedDB.open("CameraNT_OfflineDB", 1);
+  req.onupgradeneeded = function(e) {
+    var db = e.target.result;
+    if (!db.objectStoreNames.contains("queue")) db.createObjectStore("queue", { keyPath: "id", autoIncrement: true });
+  };
+  req.onsuccess = function(e) { resolve(e.target.result); };
+  req.onerror = function() { resolve(null); };
+});
+function saveJobToOfflineDB(job) {
+  return dbPromise.then(function(db) {
+    if (!db) return;
+    return new Promise(function(res) {
+      var tx = db.transaction("queue", "readwrite"); tx.objectStore("queue").add(job);
+      tx.oncomplete = function() { res(); }; tx.onerror = function() { res(); };
+    });
+  });
+}
+function getAllOfflineJobs() {
+  return dbPromise.then(function(db) {
+    if (!db) return [];
+    return new Promise(function(res) {
+      var tx = db.transaction("queue", "readonly"), req = tx.objectStore("queue").getAll();
+      req.onsuccess = function() { res(req.result || []); }; req.onerror = function() { res([]); };
+    });
+  });
+}
+function deleteOfflineJob(id) {
+  return dbPromise.then(function(db) {
+    if (!db) return;
+    return new Promise(function(res) {
+      var tx = db.transaction("queue", "readwrite"); tx.objectStore("queue").delete(id);
+      tx.oncomplete = function() { res(); }; tx.onerror = function() { res(); };
+    });
+  });
+}
+function syncOfflineQueue() {
+  if (isUploading) return;
+  if (!navigator.onLine) {
+    getAllOfflineJobs().then(function(jobs) {
+      if (jobs.length > 0) m("📴 Mất mạng: Đã lưu an toàn " + jobs.length + " ảnh trong máy, tự đẩy khi có sóng!");
+    });
+    return;
+  }
+  getAllOfflineJobs().then(function(jobs) {
+    if (!jobs || jobs.length === 0) return;
+    isUploading = true; var job = jobs[0];
+    m("☁️ Đang đẩy Drive (" + jobs.length + " ảnh trong hàng đợi)...");
+    fetch(API, { method: "POST", mode: "no-cors", body: JSON.stringify(job.payload) })
+      .then(function() { c.img = job.folderUrl; return deleteOfflineJob(job.id); })
+      .then(function() {
+        isUploading = false;
+        getAllOfflineJobs().then(function(rem) {
+          if (rem.length > 0) syncOfflineQueue();
+          else { m("✓ Đã đồng bộ xong toàn bộ ảnh lên Drive!"); setTimeout(function() { m(""); }, 2500); }
+        });
+      })
+      .catch(function() { isUploading = false; m("📴 Sóng yếu: Đã giữ " + jobs.length + " ảnh trong máy, tự thử lại..."); });
+  });
+}
+window.addEventListener("online", function() { syncOfflineQueue(); });
+setInterval(function() { if (navigator.onLine && !isUploading) syncOfflineQueue(); }, 10000);
+
 function detectUltraWideLens() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
   navigator.mediaDevices.enumerateDevices().then(function(devs) {
-    devs.forEach(function(d) {
-      if (d.kind === "videoinput" && /ultra\s*wide|0\.5/i.test(d.label)) ultraWideId = d.deviceId;
-    });
+    devs.forEach(function(d) { if (d.kind === "videoinput" && /ultra\s*wide|0\.5/i.test(d.label)) ultraWideId = d.deviceId; });
   }).catch(function() {});
 }
 
@@ -376,7 +287,6 @@ function openBurstCam(targetDeviceId) {
   document.getElementById("bCounter").innerText = "Đã chụp: " + stagedPhotos.length + " ảnh";
   ov.style.display = "flex";
   resizeBurstFrame();
-
   if (burstStream) { burstStream.getTracks().forEach(function(t) { t.stop(); }); }
   var videoConstraints = { width: { ideal: 3840 }, height: { ideal: 2160 } };
   if (targetDeviceId) videoConstraints.deviceId = { exact: targetDeviceId };
@@ -416,19 +326,15 @@ function setBurstZoom(z, btn) {
 
 function flipBurstCam() { burstFront = !burstFront; burstZoom = 1; openBurstCam(null); }
 
-var isSnapping = false;
 function burstSnap() {
   if (isSnapping) return;
   var v = document.getElementById("bVid");
   if (!v || !v.videoWidth) return;
   isSnapping = true;
-
   var fl = document.getElementById("bFlash");
   if (fl) { fl.style.opacity = "0.85"; setTimeout(function() { fl.style.opacity = "0"; }, 90); }
-
   var nextNum = stagedPhotos.length + 1;
   document.getElementById("bCounter").innerText = "Đã chụp: " + nextNum + " ảnh";
-
   setTimeout(function() {
     stageImage(v, v.videoWidth, v.videoHeight, function() {
       document.getElementById("bCounter").innerText = "Đã chụp: " + stagedPhotos.length + " ảnh";
@@ -456,150 +362,41 @@ function renderReviewTray() {
   });
   previewStaged(stagedPhotos.length - 1);
 }
-function previewStaged(idx) {
-  if (!stagedPhotos[idx]) return;
-  var pi = document.getElementById("pImg"); pi.src = stagedPhotos[idx]; pi.style.display = "block";
-  document.getElementById("guide").style.display = "none";
-}
+function previewStaged(idx) { if (!stagedPhotos[idx]) return; var pi = document.getElementById("pImg"); pi.src = stagedPhotos[idx]; pi.style.display = "block"; }
 function removeStaged(idx) { stagedPhotos.splice(idx, 1); renderReviewTray(); }
-
-/* HỆ THỐNG LƯU TẠM OFFLINE (INDEXEDDB) + TỰ ĐẨY DRIVE KHI CÓ MẠNG + TẢI VỀ IPHONE */
-var dbPromise = new Promise(function(resolve) {
-  if (!window.indexedDB) return resolve(null);
-  var req = indexedDB.open("CameraNT_OfflineDB", 1);
-  req.onupgradeneeded = function(e) {
-    var db = e.target.result;
-    if (!db.objectStoreNames.contains("queue")) db.createObjectStore("queue", { keyPath: "qid", autoIncrement: true });
-  };
-  req.onsuccess = function(e) { resolve(e.target.result); };
-  req.onerror = function() { resolve(null); };
-});
-
-function dbAddJob(job) {
-  return dbPromise.then(function(db) {
-    if (!db) return null;
-    return new Promise(function(res) {
-      var tx = db.transaction("queue", "readwrite");
-      var req = tx.objectStore("queue").add(job);
-      req.onsuccess = function(e) { res(e.target.result); };
-      req.onerror = function() { res(null); };
-    });
-  });
-}
-
-function dbGetAllJobs() {
-  return dbPromise.then(function(db) {
-    if (!db) return [];
-    return new Promise(function(res) {
-      var tx = db.transaction("queue", "readonly");
-      var req = tx.objectStore("queue").getAll();
-      req.onsuccess = function(e) { res(e.target.result || []); };
-      req.onerror = function() { res([]); };
-    });
-  });
-}
-
-function dbDeleteJob(qid) {
-  return dbPromise.then(function(db) {
-    if (!db || !qid) return;
-    var tx = db.transaction("queue", "readwrite");
-    tx.objectStore("queue").delete(qid);
-  });
-}
-
-function saveCopyToDevice(dataUrl, fileName) {
-  try {
-    var a = document.createElement("a");
-    a.href = dataUrl;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  } catch (e) {}
-}
 
 function confirmUploadAll() {
   if (!c.id) { toggleDrawer(true); return alert("Vui lòng chọn Folder chụp trước!"); }
   if (stagedPhotos.length === 0) return;
-
   var list = stagedPhotos.slice();
   var shouldSaveLocal = document.getElementById("cSaveLocal") ? document.getElementById("cSaveLocal").checked : false;
   stagedPhotos = [];
   renderReviewTray();
 
-
-  m("💾 Đang lưu an toàn " + batch.length + " ảnh...");
-
-  var tasks = batch.map(function(du, idx) {
+  var chain = Promise.resolve();
+  list.forEach(function(du, idx) {
     totalSaved++;
     var fName = "NT_" + Date.now() + "_" + totalSaved + ".jpg";
     document.getElementById("thb").innerHTML = '<img src="' + du + '"><span id="cntBadge" class="badge" style="display:block">' + totalSaved + '</span>';
-
-    if (autoLocal) {
-      setTimeout(function() { saveCopyToDevice(du, fName); }, idx * 350);
+    if (shouldSaveLocal) {
+      setTimeout(function() { downloadToIphone(du, fName); }, idx * 350);
     }
-
-    return dbAddJob({
-      folderUrl: c.url,
-      payload: { action: "uploadPhoto", base64Data: du, fileName: fName, folderId: c.id }
+    chain = chain.then(function() {
+      return saveJobToOfflineDB({
+        folderUrl: c.url,
+        payload: { action: "uploadPhoto", base64Data: du, fileName: fName, folderId: c.id }
+      });
     });
   });
-
-  Promise.all(tasks).then(function() {
-    processUploadQueue();
-  });
+  chain.then(function() { syncOfflineQueue(); });
 }
-
-function processUploadQueue() {
-  if (isUploading) return;
-  dbGetAllJobs().then(function(jobs) {
-    if (!jobs || jobs.length === 0) return;
-    if (!navigator.onLine) {
-      m("📴 Mất mạng: Đã lưu tạm " + jobs.length + " ảnh trên máy (tự đẩy khi có sóng)");
-      return;
-    }
-
-    isUploading = true;
-    var job = jobs[0];
-    m("⏳ Đang đẩy Drive (" + jobs.length + " ảnh chờ)...");
-
-    fetch(API, { method: "POST", mode: "no-cors", body: JSON.stringify(job.payload) })
-      .then(function() {
-        c.img = job.folderUrl;
-        return dbDeleteJob(job.qid);
-      })
-      .then(function() {
-        isUploading = false;
-        dbGetAllJobs().then(function(rem) {
-          if (rem.length > 0) processUploadQueue();
-          else {
-            m("✓ Đã lưu toàn bộ ảnh lên Drive!");
-            setTimeout(function() { if (!isUploading) m(""); }, 2500);
-          }
-        });
-      })
-      .catch(function() {
-        isUploading = false;
-        m("📴 Mất kết nối: Đã giữ " + jobs.length + " ảnh an toàn, tự thử lại...");
-        setTimeout(processUploadQueue, 6000);
-      });
-  });
-}
-
-window.addEventListener("online", function() { processUploadQueue(); });
-setTimeout(processUploadQueue, 2000);
-
 
 function stageImage(el, wo, ho, doneCb, zoomFactor) {
   var z = zoomFactor || 1;
   var cv = document.getElementById("cv"), ctx = cv.getContext("2d"), isPhotoLand = wo > ho;
   var rt = c.r ? (isPhotoLand ? 16/9 : 9/16) : (isPhotoLand ? 4/3 : 3/4), sx = 0, sy = 0, sw = wo, sh = ho;
   if (wo / ho > rt) { sw = ho * rt; sx = (wo - sw) / 2; } else { sh = wo / rt; sy = (ho - sh) / 2; }
-  if (z > 1) {
-    var zw = sw / z, zh = sh / z;
-    sx += (sw - zw) / 2; sy += (sh - zh) / 2;
-    sw = zw; sh = zh;
-  }
+  if (z > 1) { var zw = sw / z, zh = sh / z; sx += (sw - zw) / 2; sy += (sh - zh) / 2; sw = zw; sh = zh; }
   cv.width = sw; cv.height = sh; ctx.drawImage(el, sx, sy, sw, sh, 0, 0, sw, sh);
   if (c.s) {
     var ln = drawWM().split("\n"), baseDim = Math.min(sw, sh), sc = baseDim / 380;
@@ -645,21 +442,11 @@ function tab(i, el) {
 }
 function sPos(p) { c.p = p; document.getElementById("wmBox").className = "wm " + p; }
 function formatVNAddress(raw) {
-  var clean = raw.replace(/, Việt Nam$/i, "").replace(/, Vietnam$/i, "");
-  var parts = clean.split(", ");
-  if (parts.length >= 4) {
-    var building = parts.shift(); // Tách riêng Tên Tòa Nhà lên dòng đầu tiên
-    var city = parts.pop();
-    var district = parts.pop();
-    return building + "\n" + parts.join(", ") + "\n" + district + "\n" + city;
-  }
-  if (parts.length === 3) {
-    var city = parts.pop(), district = parts.pop();
-    return parts.join(", ") + "\n" + district + "\n" + city;
-  }
+  var clean = raw.replace(/, Việt Nam$/i, "").replace(/, Vietnam$/i, ""), parts = clean.split(", ");
+  if (parts.length >= 4) { var building = parts.shift(), city = parts.pop(), district = parts.pop(); return building + "\n" + parts.join(", ") + "\n" + district + "\n" + city; }
+  if (parts.length === 3) { var city = parts.pop(), district = parts.pop(); return parts.join(", ") + "\n" + district + "\n" + city; }
   return clean;
 }
-
 function pickNearbyAddr() { var sel = document.getElementById("nearbyList"); if (sel && sel.value) { document.getElementById("tN").value = formatVNAddress(sel.value); drawWM(); } }
 function reverseGeocodeVN(lat, lon, silent) {
   fetch(API + "?action=getAddress&lat=" + lat + "&lon=" + lon).then(function(r) { return r.json(); }).then(function(res) {
@@ -673,6 +460,7 @@ function reverseGeocodeVN(lat, lon, silent) {
     }
   }).catch(function() { if (!silent) m(""); });
 }
+
 function initAddress() {
   try {
     var savedMode = localStorage.getItem("nt_manual_mode"), savedAddr = localStorage.getItem("nt_manual_addr");
@@ -680,6 +468,7 @@ function initAddress() {
   } catch (e) {}
   isManualMode = false; updateAddrModeUI(); autoAddressGPS(true);
 }
+
 function updateAddrModeUI() {
   var bAuto = document.getElementById("btnAutoGPS"), bMan = document.getElementById("btnManualAdd"), txt = document.getElementById("tN"), hint = document.getElementById("addrModeHint"), sel = document.getElementById("nearbyList");
   if (!bAuto || !bMan || !txt || !hint) return;
@@ -691,12 +480,14 @@ function updateAddrModeUI() {
     hint.style.color = "#32ade6"; hint.innerText = "📍 Chế độ tự động: Đang dùng GPS hiện tại & gợi ý điểm lân cận";
   }
 }
+
 function switchAutoGPS() { isManualMode = false; try { localStorage.setItem("nt_manual_mode", "0"); } catch (e) {} updateAddrModeUI(); autoAddressGPS(false); }
 function switchManualAdd() { isManualMode = true; var txt = document.getElementById("tN"); try { localStorage.setItem("nt_manual_mode", "1"); localStorage.setItem("nt_manual_addr", txt.value); } catch (e) {} updateAddrModeUI(); txt.focus(); drawWM(); }
 function onAddrTyping() {
   if (!isManualMode) { isManualMode = true; try { localStorage.setItem("nt_manual_mode", "1"); } catch (e) {} updateAddrModeUI(); }
   try { localStorage.setItem("nt_manual_addr", document.getElementById("tN").value); } catch (e) {} drawWM();
 }
+
 function autoAddressGPS(silent) {
   if (isManualMode) return; if (!navigator.geolocation) { if (!silent) alert("Trình duyệt không hỗ trợ GPS!"); return; }
   if (!silent) { m("Đang lấy tọa độ GPS..."); lastLat = 0; lastLon = 0; }
@@ -705,81 +496,44 @@ function autoAddressGPS(silent) {
     if (!silent) m("Đang tải danh sách địa chỉ lân cận..."); reverseGeocodeVN(lastLat, lastLon, silent);
   }, function(err) { if (!silent) { m(""); alert("Safari chưa cấp quyền GPS (Mã lỗi: " + err.code + ")!"); } }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
 }
-/* QUẢN LÝ PHÂN QUYỀN EMAIL TRÊN FOLDER */
+
 function loadPerms() {
-  var titleEl = document.getElementById("permFolderTitle");
-  var listEl = document.getElementById("permList");
-  if (!c.id) {
-    titleEl.innerText = "⚠️ Vui lòng chọn Folder ở thanh trên cùng trước!";
-    listEl.innerHTML = "";
-    return;
-  }
+  var titleEl = document.getElementById("permFolderTitle"), listEl = document.getElementById("permList");
+  if (!c.id) { titleEl.innerText = "⚠️ Vui lòng chọn Folder ở thanh trên cùng trước!"; listEl.innerHTML = ""; return; }
   titleEl.innerText = "📁 Đang phân quyền cho: " + c.nm;
   listEl.innerHTML = '<div style="font-size:12px;color:#aaa">Đang tải danh sách Email...</div>';
-
-  fetch(API + "?action=getPermissions&folderId=" + c.id)
-    .then(function(r) { return r.json(); })
-    .then(function(res) {
-      if (!res || !res.success) {
-        listEl.innerHTML = '<div style="font-size:12px;color:#ff3b30">Không tải được danh sách (Kiểm tra lại bản Deploy Apps Script).</div>';
-        return;
-      }
-      var html = "";
-      if (res.owner) {
-        html += '<div style="display:flex;justify-content:space-between;align-items:center;background:#2c2c2e;padding:8px 10px;border-radius:8px;font-size:12px"><span>👑 ' + res.owner + '</span><span style="color:#ffcc00;font-weight:700">Chủ sở hữu</span></div>';
-      }
-      (res.users || []).forEach(function(u) {
-        var roleLabel = u.role === "Editor" ? '<span style="color:#34c759">Thợ (Sửa)</span>' : '<span style="color:#32ade6">Khách (Xem)</span>';
-        html += '<div style="display:flex;justify-content:space-between;align-items:center;background:#2c2c2e;padding:8px 10px;border-radius:8px;font-size:12px">' +
-                  '<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%">' + u.email + '<br>' + roleLabel + '</div>' +
-                  '<button type="button" style="background:#ff3b30;padding:4px 8px;font-size:11px" onclick="removePermEmail(\'' + u.email + '\')">Xóa</button>' +
-                '</div>';
-      });
-      listEl.innerHTML = html || '<div style="font-size:12px;color:#aaa">Chưa chia sẻ cho Email nào.</div>';
-    })
-    .catch(function() {
-      listEl.innerHTML = '<div style="font-size:12px;color:#ff3b30">Lỗi kết nối máy chủ!</div>';
+  fetch(API + "?action=getPermissions&folderId=" + c.id).then(function(r) { return r.json(); }).then(function(res) {
+    if (!res || !res.success) { listEl.innerHTML = '<div style="font-size:12px;color:#ff3b30">Chưa cập nhật Deploy Apps Script!</div>'; return; }
+    var html = "";
+    if (res.owner) html += '<div style="display:flex;justify-content:space-between;align-items:center;background:#2c2c2e;padding:8px 10px;border-radius:8px;font-size:12px"><span>👑 ' + res.owner + '</span><span style="color:#ffcc00;font-weight:700">Chủ sở hữu</span></div>';
+    (res.users || []).forEach(function(u) {
+      var roleLabel = u.role === "Editor" ? '<span style="color:#34c759">Thợ (Sửa)</span>' : '<span style="color:#32ade6">Khách (Xem)</span>';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;background:#2c2c2e;padding:8px 10px;border-radius:8px;font-size:12px"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%">' + u.email + '<br>' + roleLabel + '</div><button type="button" style="background:#ff3b30;padding:4px 8px;font-size:11px" onclick="removePermEmail(\'' + u.email + '\')">Xóa</button></div>';
     });
+    listEl.innerHTML = html || '<div style="font-size:12px;color:#aaa">Chưa chia sẻ cho Email nào.</div>';
+  }).catch(function() { listEl.innerHTML = '<div style="font-size:12px;color:#ff3b30">Lỗi kết nối máy chủ!</div>'; });
 }
 
 function addPermEmail() {
   if (!c.id) return alert("Vui lòng chọn Folder cần phân quyền trước!");
-  var inp = document.getElementById("inpPermEmail");
-  var email = inp.value.trim();
-  var role = document.getElementById("selPermRole").value;
+  var inp = document.getElementById("inpPermEmail"), email = inp.value.trim(), role = document.getElementById("selPermRole").value;
   if (!email || email.indexOf("@") === -1) return alert("Vui lòng nhập địa chỉ Email hợp lệ!");
-
   m("Đang cấp quyền cho " + email + "...");
-  fetch(API + "?action=addPermission&folderId=" + c.id + "&email=" + encodeURIComponent(email) + "&role=" + role)
-    .then(function(r) { return r.json(); })
-    .then(function(res) {
-      m("");
-      if (res && res.success) {
-        inp.value = "";
-        loadPerms();
-        alert("✓ Đã cấp quyền thành công cho: " + email);
-      } else {
-        alert("Lỗi cấp quyền: " + (res && res.error ? res.error : "Không xác định"));
-      }
-    })
-    .catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
+  fetch(API + "?action=addPermission&folderId=" + c.id + "&email=" + encodeURIComponent(email) + "&role=" + role).then(function(r) { return r.json(); }).then(function(res) {
+    m(""); if (res && res.success) { inp.value = ""; loadPerms(); alert("✓ Đã cấp quyền thành công cho: " + email); } else alert("Lỗi cấp quyền!");
+  }).catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
 }
 
 function removePermEmail(email) {
   if (!c.id || !confirm("Thu hồi quyền truy cập của " + email + "?")) return;
   m("Đang xóa quyền...");
-  fetch(API + "?action=removePermission&folderId=" + c.id + "&email=" + encodeURIComponent(email))
-    .then(function(r) { return r.json(); })
-    .then(function() {
-      m("");
-      loadPerms();
-    })
-    .catch(function() { m(""); });
+  fetch(API + "?action=removePermission&folderId=" + c.id + "&email=" + encodeURIComponent(email)).then(function(r) { return r.json(); }).then(function() { m(""); loadPerms(); }).catch(function() { m(""); });
 }
 
 document.getElementById("cG").checked = false;
 initAddress();
 setInterval(drawWM, 1000);
+syncOfflineQueue();
 var pid = new URLSearchParams(location.search).get("folderId");
 if (pid) {
   m("Đang mở thư mục...");
