@@ -108,7 +108,11 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 <div id="burstOverlay" class="burst-overlay">
   <video id="bVid" autoplay playsinline webkit-playsinline muted></video>
   <div id="bFlash" class="burst-flash"></div>
-  <div class="burst-top">
+    <div class="burst-top">
+    <span id="bCounter" style="background:rgba(0,0,0,.7);padding:6px 10px;border-radius:14px;font-size:12px;font-weight:700;color:#ffcc00">Đã chụp: 0 ảnh</span>
+    <button type="button" class="mini-btn" style="background:rgba(44,44,46,.9);border:1px solid rgba(255,255,255,.2)" onclick="fStp()">Stamp<span id="dStpBurst" class="dot"></span></button>
+    <button type="button" class="green mini-btn" onclick="closeBurstCam()">✓ Xong (Xem lại)</button>
+  </div>
     <span id="bCounter" style="background:rgba(0,0,0,.7);padding:6px 12px;border-radius:14px;font-size:13px;font-weight:700;color:#ffcc00">Đã chụp: 0 ảnh</span>
     <button type="button" class="green" onclick="closeBurstCam()">✓ Xong & Kiểm tra ảnh</button>
   </div>
