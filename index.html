@@ -394,30 +394,57 @@ function deleteOfflineJob(id) {
     });
   });
 }
+function getNextImgName() {
+  var seq = 7000;
+  try {
+    var saved = parseInt(localStorage.getItem("nt_img_seq") || "7000", 10);
+    seq = (isNaN(saved) ? 7000 : saved) + 1;
+    localStorage.setItem("nt_img_seq", String(seq));
+  } catch (e) {
+    seq = Math.floor(1000 + Math.random() * 8999);
+  }
+  return "IMG_" + seq + ".JPG";
+}
+
 function syncOfflineQueue() {
   if (isUploading) return;
-  if (!navigator.onLine) {
-    getAllOfflineJobs().then(function(jobs) {
-      if (jobs.length > 0) m("📴 Mất mạng: Đã lưu an toàn " + jobs.length + " ảnh trong máy, tự đẩy khi có sóng!");
-    });
-    return;
-  }
   getAllOfflineJobs().then(function(jobs) {
     if (!jobs || jobs.length === 0) return;
-    isUploading = true; var job = jobs.shift();
-    m("☁️ Đang đẩy Drive (" + (jobs.length + 1) + " ảnh trong hàng đợi)...");
+
+    if (!navigator.onLine) {
+      m("📴 Mất mạng: Đang lưu tạm " + jobs.length + " ảnh chưa up, tự up tiếp khi có sóng!");
+      return;
+    }
+
+    isUploading = true;
+    var job = jobs.shift();
+    var remainingCount = jobs.length + 1;
+    m("☁️ Đang up Drive (" + remainingCount + " ảnh chưa up)...");
+
     fetch(API, { method: "POST", mode: "no-cors", body: JSON.stringify(job.payload) })
-      .then(function() { c.img = job.folderUrl; return deleteOfflineJob(job.id); })
+      .then(function() {
+        c.img = job.folderUrl;
+        // Up xong tấm nào xóa ngay tấm đó khỏi bộ nhớ tạm, chỉ giữ lại tấm chưa up
+        return deleteOfflineJob(job.id);
+      })
       .then(function() {
         isUploading = false;
         getAllOfflineJobs().then(function(rem) {
-          if (rem.length > 0) syncOfflineQueue();
-          else { m("✓ Đã đồng bộ xong toàn bộ ảnh lên Drive!"); setTimeout(function() { m(""); }, 2500); }
+          if (rem.length > 0) {
+            syncOfflineQueue();
+          } else {
+            m("✓ Đã hoàn thành đồng bộ toàn bộ ảnh lên Drive!");
+            setTimeout(function() { if (!isUploading) m(""); }, 3500);
+          }
         });
       })
-      .catch(function() { isUploading = false; m("📴 Sóng yếu: Đã giữ ảnh trong máy, tự thử lại..."); });
+      .catch(function() {
+        isUploading = false;
+        m("📴 Sóng yếu: Đã giữ tạm " + remainingCount + " ảnh chưa up, tự tiếp tục khi có mạng...");
+      });
   });
 }
+
 window.addEventListener("online", function() { syncOfflineQueue(); });
 setInterval(function() { if (navigator.onLine && !isUploading) syncOfflineQueue(); }, 10000);
 
@@ -537,7 +564,7 @@ function confirmUploadAll() {
   var chain = Promise.resolve();
   list.forEach(function(du, idx) {
     totalSaved++;
-    var fName = "NT_" + Date.now() + "_" + totalSaved + ".jpg";
+   var fName = getNextImgName();
     document.getElementById("thb").innerHTML = '<img src="' + du + '"><span id="cntBadge" class="badge" style="display:block">' + totalSaved + '</span>';
     if (shouldSaveLocal) {
       setTimeout(function() { downloadToIphone(du, fName); }, idx * 350);
