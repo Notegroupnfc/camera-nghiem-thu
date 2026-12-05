@@ -37,7 +37,8 @@ button:active{opacity:.75}
 .orange{background:#ff9f0a;color:#000}
 .mini-btn{padding:6px 10px;font-size:12px;border-radius:8px;white-space:nowrap}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34c759;margin-left:5px}
-.dot.off{background:#ff3b30}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34c759;margin-left:5px;transition:background .15s}
+.dot.off{background:#ff3b30 !important}
 
 .review-bar{position:fixed;bottom:135px;left:10px;right:10px;z-index:35;background:rgba(28,28,30,.96);backdrop-filter:blur(12px);padding:8px;border-radius:14px;border:1.5px solid #34c759;display:none;flex-direction:column;gap:8px}
 .review-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
@@ -216,7 +217,8 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
     <div class="row"><span>Ngày & Giờ</span><input type="checkbox" id="cD" checked onchange="drawWM()"></div>
     <div class="row"><span>Tọa độ GPS</span><input type="checkbox" id="cG" onchange="drawWM()"></div>
     <div class="row"><span>Địa chỉ / Ghi chú</span><input type="checkbox" id="cN" checked onchange="drawWM()"></div>
-    <div class="row"><span>Tự lưu bản sao về máy</span><input type="checkbox" id="cSaveLocal" checked></div>
+    <div class="row"><span>Tự tải file về Safari (Hỏi xác nhận)</span><input type="checkbox" id="cSaveLocal"></div>
+
   </div>
   <div class="pane" id="p2">
     <label style="font-size:13px">Cỡ chữ: <span id="vS">14</span>px</label>
@@ -334,7 +336,15 @@ function mkFolder() {
   }).catch(function(e) { m(""); alert("Lỗi kết nối: " + e.message); });
 }
 function fRat() { c.r = !c.r; document.getElementById("bRat").innerText = c.r ? "16:9" : "4:3"; resizeBurstFrame(); }
-function fStp() { c.s = !c.s; document.getElementById("dStp").classList.toggle("off", !c.s); document.getElementById("wmBox").style.display = c.s ? "block" : "none"; }
+functionfunction fStp() {
+  c.s = !c.s;
+  var d1 = document.getElementById("dStp"), d2 = document.getElementById("dStpBurst");
+  if (d1) d1.style.background = c.s ? "#34c759" : "#ff3b30";
+  if (d2) d2.style.background = c.s ? "#34c759" : "#ff3b30";
+  var w1 = document.getElementById("wmBox"), w2 = document.getElementById("bWmPreview");
+  if (w1) w1.style.display = c.s ? "block" : "none";
+  if (w2) w2.style.display = c.s ? "block" : "none";
+}
 
 function detectUltraWideLens() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
@@ -344,6 +354,7 @@ function detectUltraWideLens() {
     });
   }).catch(function() {});
 }
+
 function resizeBurstFrame() {
   var st = document.getElementById("burstStage"), fr = document.getElementById("burstFrame");
   if (!st || !fr) return;
@@ -383,6 +394,7 @@ function openBurstCam(targetDeviceId) {
       else { closeBurstCam(); snap(); }
     });
 }
+
 function setBurstZoom(z, btn) {
   var prevZoom = burstZoom; burstZoom = z;
   document.querySelectorAll("#bZoomBar .bz-btn").forEach(function(b) { b.classList.remove("active"); });
@@ -401,14 +413,30 @@ function setBurstZoom(z, btn) {
   if (prevZoom === 0.5 && ultraWideId) { openBurstCam(null); return; }
   if (v) v.style.transform = burstFront ? "scaleX(-1) scale(" + z + ")" : "scale(" + z + ")";
 }
+
 function flipBurstCam() { burstFront = !burstFront; burstZoom = 1; openBurstCam(null); }
+
+var isSnapping = false;
 function burstSnap() {
-  var v = document.getElementById("bVid"); if (!v || !v.videoWidth) return;
-  var fl = document.getElementById("bFlash"); fl.style.opacity = "0.85"; setTimeout(function() { fl.style.opacity = "0"; }, 90);
-  stageImage(v, v.videoWidth, v.videoHeight, function() {
-    document.getElementById("bCounter").innerText = "Đã chụp: " + stagedPhotos.length + " ảnh";
-  }, burstZoom > 1 ? burstZoom : 1);
+  if (isSnapping) return;
+  var v = document.getElementById("bVid");
+  if (!v || !v.videoWidth) return;
+  isSnapping = true;
+
+  var fl = document.getElementById("bFlash");
+  if (fl) { fl.style.opacity = "0.85"; setTimeout(function() { fl.style.opacity = "0"; }, 90); }
+
+  var nextNum = stagedPhotos.length + 1;
+  document.getElementById("bCounter").innerText = "Đã chụp: " + nextNum + " ảnh";
+
+  setTimeout(function() {
+    stageImage(v, v.videoWidth, v.videoHeight, function() {
+      document.getElementById("bCounter").innerText = "Đã chụp: " + stagedPhotos.length + " ảnh";
+      isSnapping = false;
+    }, burstZoom > 1 ? burstZoom : 1);
+  }, 20);
 }
+
 function closeBurstCam() {
   if (burstStream) { burstStream.getTracks().forEach(function(t) { t.stop(); }); burstStream = null; }
   document.getElementById("burstOverlay").style.display = "none";
@@ -494,10 +522,11 @@ function confirmUploadAll() {
   if (!c.id) { toggleDrawer(true); return alert("Vui lòng chọn Folder chụp trước!"); }
   if (stagedPhotos.length === 0) return;
 
-  var autoLocal = document.getElementById("cSaveLocal") && document.getElementById("cSaveLocal").checked;
-  var batch = stagedPhotos.slice();
+  var list = stagedPhotos.slice();
+  var shouldSaveLocal = document.getElementById("cSaveLocal") ? document.getElementById("cSaveLocal").checked : false;
   stagedPhotos = [];
   renderReviewTray();
+
 
   m("💾 Đang lưu an toàn " + batch.length + " ảnh...");
 
